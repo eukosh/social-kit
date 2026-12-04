@@ -1,0 +1,20 @@
+name: Feature request
+description: An operation or option skit should have.
+labels: [enhancement, needs-triage]
+body:
+  - type: textarea
+    id: want
+    attributes:
+      label: What do you want to do?
+      description: The task, in your words. Link Meta's API reference if you know the endpoint.
+    validations:
+      required: true
+  - type: textarea
+    id: now
+    attributes:
+      label: What do you do today instead?
+  - type: markdown
+    attributes:
+      value: |
+        skit uses Meta's official APIs only, from an app in development mode. Some things those APIs don't offer;
+        [known limitations](https://github.com/eukosh/social-kit/blob/main/docs/known-limitations.md) lists them.

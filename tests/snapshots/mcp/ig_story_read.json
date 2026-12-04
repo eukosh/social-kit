@@ -1,0 +1,299 @@
+{
+  "annotations": {
+    "destructive_hint": null,
+    "idempotent_hint": null,
+    "open_world_hint": null,
+    "read_only_hint": true,
+    "title": null
+  },
+  "description": "method list: Your stories up now: posted in the last 24 hours. Older ones aren't listed, even in a highlight.\n\nmethod insights: A story's insights over its lifetime.\n\nBy default reach, views, replies, shares, total_interactions, follows, profile_visits, navigation\nand link_clicks. Meta keeps them 24 hours after posting (longer in a highlight) and shows none under\n5 viewers. replies is 0 in the EU and Japan.",
+  "input_schema": {
+    "additionalProperties": false,
+    "properties": {
+      "asset": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Which of your Instagram accounts to act as: id, @username or exact name. Omit for the default. Applies to: list, insights."
+      },
+      "breakdown": {
+        "anyOf": [
+          {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Split each total by this; repeat for several. With the default set, only the metrics that take it are read. Known: action_type, story_navigation_action_type. Applies to: insights."
+      },
+      "cursor": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "The next_cursor of the previous page, to read on. Applies to: list."
+      },
+      "limit": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "How many stories, 1 to 500. Default: 25. Applies to: list."
+      },
+      "method": {
+        "enum": [
+          "list",
+          "insights"
+        ],
+        "type": "string"
+      },
+      "metric": {
+        "anyOf": [
+          {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "A metric to read instead of the default set; repeat for several. Sent as typed. Known: reach, views, replies, shares, total_interactions, follows, profile_visits, navigation, link_clicks, profile_activity, reposts, facebook_views, total_views. Applies to: insights."
+      },
+      "story": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "The story's id. Applies to: insights."
+      }
+    },
+    "required": [
+      "method"
+    ],
+    "type": "object"
+  },
+  "output_schema": {
+    "discriminator": {
+      "propertyName": "method"
+    },
+    "oneOf": [
+      {
+        "properties": {
+          "method": {
+            "const": "list"
+          },
+          "result": {
+            "properties": {
+              "items": {
+                "items": {
+                  "description": "A story, up for 24 hours after posting.",
+                  "properties": {
+                    "asset": {
+                      "description": "The asset that acted.",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "username": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id"
+                      ],
+                      "type": "object"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "enum": [
+                        "photo",
+                        "video"
+                      ],
+                      "type": "string"
+                    },
+                    "media_url": {
+                      "type": "string"
+                    },
+                    "permalink": {
+                      "type": "string"
+                    },
+                    "thumbnail_url": {
+                      "description": "A video story's cover image.",
+                      "type": "string"
+                    },
+                    "timestamp": {
+                      "description": "When it was posted.",
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "kind",
+                    "url",
+                    "asset"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "next_cursor": {
+                "description": "Pass as `cursor` to read on. Absent when nothing is left.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "items"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "method",
+          "result"
+        ],
+        "type": "object"
+      },
+      {
+        "properties": {
+          "method": {
+            "const": "insights"
+          },
+          "result": {
+            "properties": {
+              "asset": {
+                "description": "The asset that acted.",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "username": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "type": "object"
+              },
+              "metrics": {
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "items": {
+                        "properties": {
+                          "end_time": {
+                            "description": "End of the day this value covers.",
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "value": {
+                            "anyOf": [
+                              {
+                                "type": "integer"
+                              },
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "additionalProperties": true,
+                                "type": "object"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "end_time",
+                          "value"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    {
+                      "additionalProperties": true,
+                      "type": "object"
+                    }
+                  ]
+                },
+                "description": "Meta's metric names as keys. A number; with breakdowns {total, by_<breakdown>: {value: n}}; with daily a list of {end_time, value}.",
+                "type": "object"
+              },
+              "missing": {
+                "description": "Metrics asked for that Meta left out of its answer.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "note": {
+                "type": "string"
+              },
+              "since": {
+                "description": "Start of the range Meta used. Absent for lifetime metrics.",
+                "format": "date-time",
+                "type": "string"
+              },
+              "until": {
+                "description": "End of the range Meta used. Absent for lifetime metrics.",
+                "format": "date-time",
+                "type": "string"
+              }
+            },
+            "required": [
+              "asset",
+              "metrics"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "method",
+          "result"
+        ],
+        "type": "object"
+      }
+    ],
+    "type": "object"
+  }
+}

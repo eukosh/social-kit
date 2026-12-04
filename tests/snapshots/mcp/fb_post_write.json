@@ -1,0 +1,741 @@
+{
+  "annotations": {
+    "destructive_hint": true,
+    "idempotent_hint": false,
+    "open_world_hint": null,
+    "read_only_hint": false,
+    "title": null
+  },
+  "description": "method create: Publish a post as your Page: text, a link, photos, a video or a reel, now or scheduled.\n\nThe media decide the kind: none makes a text post (a link post with link), one image a photo post, two\nor more images one multi-photo post. One video is a reel when it is taller than wide and 3 to 90\nseconds long, else a long-form video; reel forces either and skips reading the file. Images and videos\nnever mix. Local files go to Meta as bytes, no tunnel; a URL must be public. HEIC is refused: convert it\nto JPEG first. Meta takes 30 reels per Page in a rolling 24 hours, and 10 collaborator invites a day.\n\nHow far ahead schedule may be, by kind of post:\n\n| Post | Up to |\n|---|---|\n| Text, link, photo, multi-photo | 29 days |\n| Reel | 29 days |\n| Long-form video | 6 months |\n\nmethod update: Edit a post's text, or move a scheduled post to another time.\n\nmethod like: Like a post or reel as your Page. Liking one the Page already likes changes nothing.\n\nmethod unlike: Take back your Page's like on a post or reel.",
+  "input_schema": {
+    "additionalProperties": false,
+    "properties": {
+      "ai_generated": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Label the post as made with AI. Meta takes it on reels and video stories only. Default: false. Applies to: create."
+      },
+      "alt_text": {
+        "anyOf": [
+          {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Text describing a photo for people using screen readers; repeat for several, in the photos' order. Applies to: create."
+      },
+      "asset": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Which of your Facebook Pages to act as: id, @username or exact name. Omit for the default. Applies to: create, update, like, unlike."
+      },
+      "button": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "A link post's call-to-action button, by Meta's type: LEARN_MORE, SIGN_UP, SHOP_NOW, BOOK_TRAVEL, CONTACT_US, DOWNLOAD… Applies to: create."
+      },
+      "collaborator": {
+        "anyOf": [
+          {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Invite a Facebook Page to collaborate on a reel, by its id; repeat for several. Reels only. Applies to: create."
+      },
+      "link": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "A URL to share, making a link post. Not with media. Applies to: create."
+      },
+      "link_description": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "A link post's preview description; same rule as link_title. Applies to: create."
+      },
+      "link_image": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "A link post's preview image, as a public URL; same rule as link_title. Applies to: create."
+      },
+      "link_title": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "A link post's preview title instead of the page's own. Meta takes it only for links whose domain your Page owns. Applies to: create."
+      },
+      "media": {
+        "anyOf": [
+          {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "The photos or the one video: local files, or URLs starting with http:// or https://. Leave out for a text or link post. Applies to: create."
+      },
+      "method": {
+        "enum": [
+          "create",
+          "update",
+          "like",
+          "unlike"
+        ],
+        "type": "string"
+      },
+      "place": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Tag a place: the id of the place's Facebook Page. Applies to: create."
+      },
+      "post": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "The post's id or link, or a reel's video id, as `post get` takes them. Applies to: update, like, unlike."
+      },
+      "reel": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "True posts the video as a reel, false as a long-form video, without reading the file. Leave out to let skit decide. Applies to: create."
+      },
+      "schedule": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "create: Publish at this time instead of now: an ISO date or datetime (naive is local time, Z for UTC), within the window above. update: A scheduled post's new time to go out. Applies to: create, update."
+      },
+      "text": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "create: The post's text; a photo post's caption, a video's or reel's description. update: The new text; on a reel or video, its description. Applies to: create, update."
+      },
+      "text_file": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Read the text from this file instead (on the command line, - reads standard input). Applies to: create, update."
+      },
+      "thumb": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "A long-form video's thumbnail: a local image file (not a URL). Applies to: create."
+      },
+      "title": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "A video's or reel's title. Applies to: create."
+      }
+    },
+    "required": [
+      "method"
+    ],
+    "type": "object"
+  },
+  "output_schema": {
+    "discriminator": {
+      "propertyName": "method"
+    },
+    "oneOf": [
+      {
+        "properties": {
+          "method": {
+            "const": "create"
+          },
+          "result": {
+            "description": "The post as it stands after the write.",
+            "properties": {
+              "asset": {
+                "description": "The asset that acted.",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "username": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "type": "object"
+              },
+              "created_time": {
+                "format": "date-time",
+                "type": "string"
+              },
+              "details": {
+                "properties": {
+                  "pacing": {
+                    "description": "How fast this asset was being written to before this write, from every skit process on this machine.",
+                    "properties": {
+                      "last_write": {
+                        "description": "When the latest of them was.",
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      "limit": {
+                        "description": "Meta's block or limit on this asset still in effect, as its reason.",
+                        "type": "string"
+                      },
+                      "limit_until": {
+                        "description": "When that limit should end.",
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      "writes_last_hour": {
+                        "description": "Earlier writes on this asset in the past hour.",
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "writes_last_hour"
+                    ],
+                    "type": "object"
+                  }
+                },
+                "type": "object"
+              },
+              "id": {
+                "description": "PAGEID_POSTID for posts; the video id for reels and videos read by video id.",
+                "type": "string"
+              },
+              "invited": {
+                "description": "The Pages invited to collaborate on the reel.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "is_published": {
+                "type": "boolean"
+              },
+              "kind": {
+                "description": "Absent when reading an edited post back failed.",
+                "enum": [
+                  "text",
+                  "link",
+                  "photo",
+                  "video",
+                  "reel"
+                ],
+                "type": "string"
+              },
+              "length": {
+                "description": "Videos and reels, in seconds.",
+                "type": "number"
+              },
+              "message": {
+                "description": "The text; a reel's or video's description.",
+                "type": "string"
+              },
+              "note": {
+                "description": "Set when reading the post back or a collaborator invite failed; the post went through.",
+                "type": "string"
+              },
+              "permalink_url": {
+                "type": "string"
+              },
+              "picture": {
+                "description": "The image, or a video's thumbnail.",
+                "type": "string"
+              },
+              "reactions": {
+                "description": "`post get` only.",
+                "properties": {
+                  "angry": {
+                    "type": "integer"
+                  },
+                  "haha": {
+                    "type": "integer"
+                  },
+                  "like": {
+                    "type": "integer"
+                  },
+                  "love": {
+                    "type": "integer"
+                  },
+                  "sad": {
+                    "type": "integer"
+                  },
+                  "wow": {
+                    "type": "integer"
+                  }
+                },
+                "type": "object"
+              },
+              "scheduled_publish_time": {
+                "description": "Scheduled posts: when it goes out.",
+                "format": "date-time",
+                "type": "string"
+              },
+              "title": {
+                "description": "Videos and reels.",
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "url",
+              "asset"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "method",
+          "result"
+        ],
+        "type": "object"
+      },
+      {
+        "properties": {
+          "method": {
+            "const": "update"
+          },
+          "result": {
+            "description": "The post as it stands after the write.",
+            "properties": {
+              "asset": {
+                "description": "The asset that acted.",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "username": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "type": "object"
+              },
+              "created_time": {
+                "format": "date-time",
+                "type": "string"
+              },
+              "details": {
+                "properties": {
+                  "pacing": {
+                    "description": "How fast this asset was being written to before this write, from every skit process on this machine.",
+                    "properties": {
+                      "last_write": {
+                        "description": "When the latest of them was.",
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      "limit": {
+                        "description": "Meta's block or limit on this asset still in effect, as its reason.",
+                        "type": "string"
+                      },
+                      "limit_until": {
+                        "description": "When that limit should end.",
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      "writes_last_hour": {
+                        "description": "Earlier writes on this asset in the past hour.",
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "writes_last_hour"
+                    ],
+                    "type": "object"
+                  }
+                },
+                "type": "object"
+              },
+              "id": {
+                "description": "PAGEID_POSTID for posts; the video id for reels and videos read by video id.",
+                "type": "string"
+              },
+              "invited": {
+                "description": "The Pages invited to collaborate on the reel.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "is_published": {
+                "type": "boolean"
+              },
+              "kind": {
+                "description": "Absent when reading an edited post back failed.",
+                "enum": [
+                  "text",
+                  "link",
+                  "photo",
+                  "video",
+                  "reel"
+                ],
+                "type": "string"
+              },
+              "length": {
+                "description": "Videos and reels, in seconds.",
+                "type": "number"
+              },
+              "message": {
+                "description": "The text; a reel's or video's description.",
+                "type": "string"
+              },
+              "note": {
+                "description": "Set when reading the post back or a collaborator invite failed; the post went through.",
+                "type": "string"
+              },
+              "permalink_url": {
+                "type": "string"
+              },
+              "picture": {
+                "description": "The image, or a video's thumbnail.",
+                "type": "string"
+              },
+              "reactions": {
+                "description": "`post get` only.",
+                "properties": {
+                  "angry": {
+                    "type": "integer"
+                  },
+                  "haha": {
+                    "type": "integer"
+                  },
+                  "like": {
+                    "type": "integer"
+                  },
+                  "love": {
+                    "type": "integer"
+                  },
+                  "sad": {
+                    "type": "integer"
+                  },
+                  "wow": {
+                    "type": "integer"
+                  }
+                },
+                "type": "object"
+              },
+              "scheduled_publish_time": {
+                "description": "Scheduled posts: when it goes out.",
+                "format": "date-time",
+                "type": "string"
+              },
+              "title": {
+                "description": "Videos and reels.",
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "url",
+              "asset"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "method",
+          "result"
+        ],
+        "type": "object"
+      },
+      {
+        "properties": {
+          "method": {
+            "const": "like"
+          },
+          "result": {
+            "description": "A post or comment your Page liked or unliked.",
+            "properties": {
+              "asset": {
+                "description": "The asset that acted.",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "username": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "type": "object"
+              },
+              "details": {
+                "properties": {
+                  "pacing": {
+                    "description": "How fast this asset was being written to before this write, from every skit process on this machine.",
+                    "properties": {
+                      "last_write": {
+                        "description": "When the latest of them was.",
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      "limit": {
+                        "description": "Meta's block or limit on this asset still in effect, as its reason.",
+                        "type": "string"
+                      },
+                      "limit_until": {
+                        "description": "When that limit should end.",
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      "writes_last_hour": {
+                        "description": "Earlier writes on this asset in the past hour.",
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "writes_last_hour"
+                    ],
+                    "type": "object"
+                  }
+                },
+                "type": "object"
+              },
+              "id": {
+                "description": "The post or comment.",
+                "type": "string"
+              },
+              "kind": {
+                "enum": [
+                  "post",
+                  "comment"
+                ],
+                "type": "string"
+              },
+              "liked": {
+                "description": "True after a like, false after an unlike.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "liked",
+              "asset"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "method",
+          "result"
+        ],
+        "type": "object"
+      },
+      {
+        "properties": {
+          "method": {
+            "const": "unlike"
+          },
+          "result": {
+            "description": "A post or comment your Page liked or unliked.",
+            "properties": {
+              "asset": {
+                "description": "The asset that acted.",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "username": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "type": "object"
+              },
+              "details": {
+                "properties": {
+                  "pacing": {
+                    "description": "How fast this asset was being written to before this write, from every skit process on this machine.",
+                    "properties": {
+                      "last_write": {
+                        "description": "When the latest of them was.",
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      "limit": {
+                        "description": "Meta's block or limit on this asset still in effect, as its reason.",
+                        "type": "string"
+                      },
+                      "limit_until": {
+                        "description": "When that limit should end.",
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      "writes_last_hour": {
+                        "description": "Earlier writes on this asset in the past hour.",
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "writes_last_hour"
+                    ],
+                    "type": "object"
+                  }
+                },
+                "type": "object"
+              },
+              "id": {
+                "description": "The post or comment.",
+                "type": "string"
+              },
+              "kind": {
+                "enum": [
+                  "post",
+                  "comment"
+                ],
+                "type": "string"
+              },
+              "liked": {
+                "description": "True after a like, false after an unlike.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "liked",
+              "asset"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "method",
+          "result"
+        ],
+        "type": "object"
+      }
+    ],
+    "type": "object"
+  }
+}

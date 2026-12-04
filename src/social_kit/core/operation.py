@@ -8,14 +8,17 @@ import functools
 import inspect
 import re
 from collections.abc import Callable
+from contextvars import ContextVar
 from dataclasses import dataclass
 from typing import Literal
 
-from . import assets
+from . import assets, ledger, notices
+from .errors import SkitError
+from .models import WriteDetails, Written
 from .platforms import Platform
 
 Safety = Literal["read", "write", "delete"]
-Pacing = Literal["publish", "reply", "dm"]
+Pacing = ledger.Kind
 
 
 @dataclass(frozen=True)
@@ -36,6 +39,13 @@ OPERATIONS: list[Callable] = []
 
 ASSET = "asset"
 
+_running: ContextVar[OperationInfo | None] = ContextVar("social_kit_operation", default=None)
+
+
+def running() -> OperationInfo | None:
+    """The innermost operation being run, if any."""
+    return _running.get()
+
 
 def operation[**P, R](
     *,
@@ -47,20 +57,42 @@ def operation[**P, R](
     scopes: tuple[str, ...] = (),
     paginated: bool = False,
 ) -> Callable[[Callable[P, R]], Callable[P, R]]:
-    meta = OperationInfo(platform, noun, verb, safety, pacing, scopes, paginated)
+    op_info = OperationInfo(platform, noun, verb, safety, pacing, scopes, paginated)
 
     def decorate(fn: Callable[P, R]) -> Callable[P, R]:
         @functools.wraps(fn)
         def wrapper(*args: P.args, **kwargs: P.kwargs) -> R:
-            with assets.acting_as(platform, kwargs.pop(ASSET, None)):  # type: ignore
-                return fn(*args, **kwargs)
+            with assets.acting_as(platform, kwargs.pop(ASSET, None)) as asset, notices.scope():  # type: ignore
+                outermost = _running.get() is None
+                token = _running.set(op_info)
+                try:
+                    if not outermost:  # the outer call keeps the ledger
+                        return fn(*args, **kwargs)
+                    return _ledgered(op_info, asset, lambda: fn(*args, **kwargs))
+                finally:
+                    _running.reset(token)
 
         _add_asset_parameter(wrapper, platform)
-        wrapper.__operation__ = meta  # type: ignore
+        wrapper.__operation__ = op_info  # type: ignore
         OPERATIONS.append(wrapper)
         return wrapper
 
     return decorate
+
+
+def _ledgered[R](op_info: OperationInfo, asset: assets.Asset, call: Callable[[], R]) -> R:
+    """Run the call under the write ledger: pace check before a paced write, the write or Meta's limit after."""
+    pacing = ledger.before(asset, op_info.pacing) if op_info.pacing else None
+    try:
+        result = call()
+    except SkitError as e:
+        ledger.limited(asset, op_info.pacing, e)
+        raise
+    if op_info.pacing:
+        ledger.wrote(asset, op_info.pacing)
+        if isinstance(result, Written):
+            result.details = (result.details or WriteDetails()).model_copy(update={"pacing": pacing})
+    return result
 
 
 def info(fn: Callable) -> OperationInfo:

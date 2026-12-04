@@ -1,0 +1,602 @@
+{
+  "annotations": {
+    "destructive_hint": true,
+    "idempotent_hint": false,
+    "open_world_hint": null,
+    "read_only_hint": false,
+    "title": null
+  },
+  "description": "method create: Comment on a post.\n\nmethod reply: Reply under a comment. Meta takes replies to top-level comments only and refuses hidden ones.\n\nmethod hide: Hide a comment on your post from everyone but its author. Your own comments always show.\n\nmethod unhide: Show a hidden comment again.\n\nmethod dm: Answer a comment privately: a message to its author, which opens a conversation with them.\n\nOne per comment, within 7 days of it; a repeat is success with already_replied. Their answer lands in\nthe Instagram app, where skit can't read it unless they hold a role on your app.",
+  "input_schema": {
+    "additionalProperties": false,
+    "properties": {
+      "asset": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Which of your Instagram accounts to act as: id, @username or exact name. Omit for the default. Applies to: create, reply, hide, unhide, dm."
+      },
+      "comment": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "The comment's id or link. Applies to: reply, hide, unhide, dm."
+      },
+      "method": {
+        "enum": [
+          "create",
+          "reply",
+          "hide",
+          "unhide",
+          "dm"
+        ],
+        "type": "string"
+      },
+      "post": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "The post's id; your own posts also by link or shortcode. Applies to: create."
+      },
+      "text": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "What to say. Applies to: create, reply, dm."
+      },
+      "text_file": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Read the text from this file instead (on the command line, - reads standard input). Applies to: create, reply, dm."
+      }
+    },
+    "required": [
+      "method"
+    ],
+    "type": "object"
+  },
+  "output_schema": {
+    "discriminator": {
+      "propertyName": "method"
+    },
+    "oneOf": [
+      {
+        "properties": {
+          "method": {
+            "const": "create"
+          },
+          "result": {
+            "description": "The comment as it stands after the write.",
+            "properties": {
+              "asset": {
+                "description": "The asset that acted.",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "username": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "type": "object"
+              },
+              "details": {
+                "properties": {
+                  "pacing": {
+                    "description": "How fast this asset was being written to before this write, from every skit process on this machine.",
+                    "properties": {
+                      "last_write": {
+                        "description": "When the latest of them was.",
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      "limit": {
+                        "description": "Meta's block or limit on this asset still in effect, as its reason.",
+                        "type": "string"
+                      },
+                      "limit_until": {
+                        "description": "When that limit should end.",
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      "writes_last_hour": {
+                        "description": "Earlier writes on this asset in the past hour.",
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "writes_last_hour"
+                    ],
+                    "type": "object"
+                  }
+                },
+                "type": "object"
+              },
+              "hidden": {
+                "type": "boolean"
+              },
+              "id": {
+                "type": "string"
+              },
+              "like_count": {
+                "type": "integer"
+              },
+              "parent_id": {
+                "description": "The comment it replies to; absent on a top-level comment.",
+                "type": "string"
+              },
+              "post_id": {
+                "description": "The post it is on.",
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "timestamp": {
+                "format": "date-time",
+                "type": "string"
+              },
+              "url": {
+                "description": "The post it is on.",
+                "type": "string"
+              },
+              "user_id": {
+                "description": "Their Instagram-scoped id (Meta's from.id).",
+                "type": "string"
+              },
+              "username": {
+                "description": "Who wrote it.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "asset"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "method",
+          "result"
+        ],
+        "type": "object"
+      },
+      {
+        "properties": {
+          "method": {
+            "const": "reply"
+          },
+          "result": {
+            "description": "The comment as it stands after the write.",
+            "properties": {
+              "asset": {
+                "description": "The asset that acted.",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "username": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "type": "object"
+              },
+              "details": {
+                "properties": {
+                  "pacing": {
+                    "description": "How fast this asset was being written to before this write, from every skit process on this machine.",
+                    "properties": {
+                      "last_write": {
+                        "description": "When the latest of them was.",
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      "limit": {
+                        "description": "Meta's block or limit on this asset still in effect, as its reason.",
+                        "type": "string"
+                      },
+                      "limit_until": {
+                        "description": "When that limit should end.",
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      "writes_last_hour": {
+                        "description": "Earlier writes on this asset in the past hour.",
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "writes_last_hour"
+                    ],
+                    "type": "object"
+                  }
+                },
+                "type": "object"
+              },
+              "hidden": {
+                "type": "boolean"
+              },
+              "id": {
+                "type": "string"
+              },
+              "like_count": {
+                "type": "integer"
+              },
+              "parent_id": {
+                "description": "The comment it replies to; absent on a top-level comment.",
+                "type": "string"
+              },
+              "post_id": {
+                "description": "The post it is on.",
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "timestamp": {
+                "format": "date-time",
+                "type": "string"
+              },
+              "url": {
+                "description": "The post it is on.",
+                "type": "string"
+              },
+              "user_id": {
+                "description": "Their Instagram-scoped id (Meta's from.id).",
+                "type": "string"
+              },
+              "username": {
+                "description": "Who wrote it.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "asset"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "method",
+          "result"
+        ],
+        "type": "object"
+      },
+      {
+        "properties": {
+          "method": {
+            "const": "hide"
+          },
+          "result": {
+            "description": "The comment as it stands after the write.",
+            "properties": {
+              "asset": {
+                "description": "The asset that acted.",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "username": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "type": "object"
+              },
+              "details": {
+                "properties": {
+                  "pacing": {
+                    "description": "How fast this asset was being written to before this write, from every skit process on this machine.",
+                    "properties": {
+                      "last_write": {
+                        "description": "When the latest of them was.",
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      "limit": {
+                        "description": "Meta's block or limit on this asset still in effect, as its reason.",
+                        "type": "string"
+                      },
+                      "limit_until": {
+                        "description": "When that limit should end.",
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      "writes_last_hour": {
+                        "description": "Earlier writes on this asset in the past hour.",
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "writes_last_hour"
+                    ],
+                    "type": "object"
+                  }
+                },
+                "type": "object"
+              },
+              "hidden": {
+                "type": "boolean"
+              },
+              "id": {
+                "type": "string"
+              },
+              "like_count": {
+                "type": "integer"
+              },
+              "parent_id": {
+                "description": "The comment it replies to; absent on a top-level comment.",
+                "type": "string"
+              },
+              "post_id": {
+                "description": "The post it is on.",
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "timestamp": {
+                "format": "date-time",
+                "type": "string"
+              },
+              "url": {
+                "description": "The post it is on.",
+                "type": "string"
+              },
+              "user_id": {
+                "description": "Their Instagram-scoped id (Meta's from.id).",
+                "type": "string"
+              },
+              "username": {
+                "description": "Who wrote it.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "asset"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "method",
+          "result"
+        ],
+        "type": "object"
+      },
+      {
+        "properties": {
+          "method": {
+            "const": "unhide"
+          },
+          "result": {
+            "description": "The comment as it stands after the write.",
+            "properties": {
+              "asset": {
+                "description": "The asset that acted.",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "username": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "type": "object"
+              },
+              "details": {
+                "properties": {
+                  "pacing": {
+                    "description": "How fast this asset was being written to before this write, from every skit process on this machine.",
+                    "properties": {
+                      "last_write": {
+                        "description": "When the latest of them was.",
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      "limit": {
+                        "description": "Meta's block or limit on this asset still in effect, as its reason.",
+                        "type": "string"
+                      },
+                      "limit_until": {
+                        "description": "When that limit should end.",
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      "writes_last_hour": {
+                        "description": "Earlier writes on this asset in the past hour.",
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "writes_last_hour"
+                    ],
+                    "type": "object"
+                  }
+                },
+                "type": "object"
+              },
+              "hidden": {
+                "type": "boolean"
+              },
+              "id": {
+                "type": "string"
+              },
+              "like_count": {
+                "type": "integer"
+              },
+              "parent_id": {
+                "description": "The comment it replies to; absent on a top-level comment.",
+                "type": "string"
+              },
+              "post_id": {
+                "description": "The post it is on.",
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "timestamp": {
+                "format": "date-time",
+                "type": "string"
+              },
+              "url": {
+                "description": "The post it is on.",
+                "type": "string"
+              },
+              "user_id": {
+                "description": "Their Instagram-scoped id (Meta's from.id).",
+                "type": "string"
+              },
+              "username": {
+                "description": "Who wrote it.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "asset"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "method",
+          "result"
+        ],
+        "type": "object"
+      },
+      {
+        "properties": {
+          "method": {
+            "const": "dm"
+          },
+          "result": {
+            "description": "A private reply to a comment's author.",
+            "properties": {
+              "already_replied": {
+                "description": "True when the comment already had its one private reply; success too, nothing sent.",
+                "type": "boolean"
+              },
+              "asset": {
+                "description": "The asset that acted.",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "username": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "type": "object"
+              },
+              "comment_id": {
+                "type": "string"
+              },
+              "details": {
+                "properties": {
+                  "pacing": {
+                    "description": "How fast this asset was being written to before this write, from every skit process on this machine.",
+                    "properties": {
+                      "last_write": {
+                        "description": "When the latest of them was.",
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      "limit": {
+                        "description": "Meta's block or limit on this asset still in effect, as its reason.",
+                        "type": "string"
+                      },
+                      "limit_until": {
+                        "description": "When that limit should end.",
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      "writes_last_hour": {
+                        "description": "Earlier writes on this asset in the past hour.",
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "writes_last_hour"
+                    ],
+                    "type": "object"
+                  }
+                },
+                "type": "object"
+              },
+              "message_id": {
+                "type": "string"
+              },
+              "note": {
+                "type": "string"
+              },
+              "recipient_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "comment_id",
+              "asset"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "method",
+          "result"
+        ],
+        "type": "object"
+      }
+    ],
+    "type": "object"
+  }
+}

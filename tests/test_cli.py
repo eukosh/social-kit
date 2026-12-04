@@ -288,12 +288,111 @@ def test_an_ambiguous_platform_variable_is_named_in_the_error(capsys, config_dir
 
 def test_an_error_with_a_broken_character_still_prints_the_envelope(config_dir, fake_graph, monkeypatch):
     write_login(config_dir)
-    host, _, path = PROFILE_URL.partition("/")
-    broken = rb'{"error": {"message": "Cut \ud83d", "code": 100}}'
-    fake_graph.responses[("GET", host, f"/{path}")] = httpx.Response(400, content=broken)
+    broken = rb'{"error": {"message": "Cut \ud83d", "code": 1234}}'
+    fake_graph.respond("GET", PROFILE_URL, httpx.Response(400, content=broken))
     stderr = io.TextIOWrapper(io.BytesIO(), encoding="cp1252")
     monkeypatch.setattr(sys, "stderr", stderr)
 
     assert main(["ig", "profile", "get"]) == 1
     stderr.flush()
     assert json.loads(stderr.buffer.getvalue().decode())["error"]["message"].endswith("Cut \ud83d")
+
+
+def test_secrets_never_reach_the_error_envelope(capsys, config_dir, fake_graph):
+    write_login(config_dir)
+    fake_graph.error("GET", PROFILE_URL, code=1234, message="Bad call /me?access_token=EAAB123&appsecret_proof=abc")
+
+    _, _, err = run(capsys, "ig", "profile", "get")
+
+    assert "EAAB123" not in err
+    assert "access_token=***&appsecret_proof=***" in json.loads(err)["error"]["message"]
+
+
+def test_secrets_never_reach_a_usage_error(capsys):
+    code, _, err = run(capsys, "ig", "profile", "get", "--token", "EAAB123")
+
+    assert code == 2
+    assert "EAAB123" not in err
+
+
+def test_reads_retry_meta_being_unavailable_twice(capsys, config_dir, fake_graph):
+    write_login(config_dir)
+    fake_graph.respond(
+        "GET",
+        PROFILE_URL,
+        httpx.Response(503),
+        httpx.ConnectError("refused"),
+        httpx.Response(200, json=ig_user()),
+    )
+
+    code, out, _ = run(capsys, "ig", "profile", "get")
+
+    assert (code, json.loads(out)["id"]) == (0, IG_ID)
+    assert len(fake_graph.calls) == 3
+
+
+def test_reads_give_up_after_two_retries(capsys, config_dir, fake_graph):
+    write_login(config_dir)
+    fake_graph.respond("GET", PROFILE_URL, httpx.ConnectError("refused"))
+
+    code, _, _ = run(capsys, "ig", "profile", "get")
+
+    assert (code, len(fake_graph.calls)) == (7, 3)
+
+
+def test_a_refusal_is_not_retried(capsys, config_dir, fake_graph):
+    write_login(config_dir)
+    fake_graph.error("GET", PROFILE_URL, code=4)
+
+    run(capsys, "ig", "profile", "get")
+
+    assert len(fake_graph.calls) == 1
+
+
+def usage_headers(percent: int) -> dict[str, str]:
+    return {"X-App-Usage": json.dumps({"call_count": percent, "total_cputime": 5, "total_time": 5})}
+
+
+def test_usage_above_75_percent_warns_on_stderr_with_the_usage(capsys, config_dir, fake_graph):
+    write_login(config_dir)
+    fake_graph.on("GET", PROFILE_URL, ig_user(), headers=usage_headers(76))
+
+    code, out, err = run(capsys, "ig", "profile", "get")
+
+    assert (code, json.loads(out)["id"]) == (0, IG_ID)
+    [line] = err.splitlines()
+    warning = json.loads(line)["warning"]
+    assert warning["reason"] == "rate_limit_near"
+    assert warning["details"]["usage"] == {"app": {"call_count": 76, "total_cputime": 5, "total_time": 5}}
+
+
+def test_usage_at_75_percent_stays_quiet(capsys, config_dir, fake_graph):
+    write_login(config_dir)
+    fake_graph.on("GET", PROFILE_URL, ig_user(), headers=usage_headers(75))
+
+    assert run(capsys, "ig", "profile", "get")[2] == ""
+
+
+def test_usage_warns_once_per_command(capsys, config_dir, fake_graph):
+    write_login(config_dir)
+    fake_graph.respond(
+        "GET",
+        PROFILE_URL,
+        httpx.Response(503, headers=usage_headers(80)),
+        httpx.Response(200, json=ig_user(), headers=usage_headers(90)),
+    )
+
+    _, _, err = run(capsys, "ig", "profile", "get")
+
+    assert len(err.splitlines()) == 1
+
+
+def test_a_person_gets_the_warning_as_a_plain_line(capsys, config_dir, fake_graph, monkeypatch):
+    write_login(config_dir)
+    fake_graph.on("GET", PROFILE_URL, ig_user(), headers=usage_headers(90))
+    monkeypatch.setattr(sys.stderr, "isatty", lambda: True)
+
+    _, _, err = run(capsys, "ig", "profile", "get")
+
+    assert len(err.splitlines()) == 1
+    assert re.sub(r"\x1b\[[0-9;]*m", "", err).startswith("Warning: Meta's rate limit is 90 % used.")

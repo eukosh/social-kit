@@ -1,0 +1,21 @@
+{
+  "name": "social-kit",
+  "interface": {
+    "displayName": "social-kit"
+  },
+  "plugins": [
+    {
+      "name": "social-kit",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "description": "Publish, reply, message and read insights on Instagram, Facebook Pages and Threads through the skit CLI.",
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

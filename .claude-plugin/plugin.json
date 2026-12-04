@@ -1,0 +1,22 @@
+{
+  "name": "social-kit",
+  "version": "0.1.0",
+  "description": "Publish, reply, message and read insights on Instagram, Facebook Pages and Threads through the skit CLI.",
+  "author": {
+    "name": "Eugene Kosharnyi",
+    "url": "https://github.com/eukosh"
+  },
+  "homepage": "https://github.com/eukosh/social-kit",
+  "repository": "https://github.com/eukosh/social-kit",
+  "license": "MIT",
+  "keywords": [
+    "instagram",
+    "facebook",
+    "threads",
+    "social-media",
+    "cli"
+  ],
+  "skills": [
+    "./skills/social-kit"
+  ]
+}

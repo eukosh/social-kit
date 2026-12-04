@@ -1,0 +1,170 @@
+{
+  "annotations": {
+    "destructive_hint": true,
+    "idempotent_hint": false,
+    "open_world_hint": null,
+    "read_only_hint": false,
+    "title": null
+  },
+  "description": "method create: Post a photo or video story as your Page, up for 24 hours.\n\nA local file goes to Meta as bytes, no tunnel; a URL must be public. Meta takes photos up to 10 MB and\nvideos up to 60 seconds, not used in an earlier post. HEIC is refused: convert it to JPEG first.",
+  "input_schema": {
+    "additionalProperties": false,
+    "properties": {
+      "ai_generated": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Label the story as made with AI. Video stories only. Default: false. Applies to: create."
+      },
+      "asset": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Which of your Facebook Pages to act as: id, @username or exact name. Omit for the default. Applies to: create."
+      },
+      "media": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "The photo or video: a local file, or a URL starting with http:// or https://. Applies to: create."
+      },
+      "method": {
+        "enum": [
+          "create"
+        ],
+        "type": "string"
+      }
+    },
+    "required": [
+      "method"
+    ],
+    "type": "object"
+  },
+  "output_schema": {
+    "discriminator": {
+      "propertyName": "method"
+    },
+    "oneOf": [
+      {
+        "properties": {
+          "method": {
+            "const": "create"
+          },
+          "result": {
+            "description": "The story as posted.",
+            "properties": {
+              "asset": {
+                "description": "The asset that acted.",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "username": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "type": "object"
+              },
+              "created_time": {
+                "format": "date-time",
+                "type": "string"
+              },
+              "details": {
+                "properties": {
+                  "pacing": {
+                    "description": "How fast this asset was being written to before this write, from every skit process on this machine.",
+                    "properties": {
+                      "last_write": {
+                        "description": "When the latest of them was.",
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      "limit": {
+                        "description": "Meta's block or limit on this asset still in effect, as its reason.",
+                        "type": "string"
+                      },
+                      "limit_until": {
+                        "description": "When that limit should end.",
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      "writes_last_hour": {
+                        "description": "Earlier writes on this asset in the past hour.",
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "writes_last_hour"
+                    ],
+                    "type": "object"
+                  }
+                },
+                "type": "object"
+              },
+              "id": {
+                "description": "The story's post id.",
+                "type": "string"
+              },
+              "kind": {
+                "enum": [
+                  "photo",
+                  "video"
+                ],
+                "type": "string"
+              },
+              "media_id": {
+                "description": "The photo's or video's id.",
+                "type": "string"
+              },
+              "note": {
+                "description": "Set when the story wasn't listed yet when read back.",
+                "type": "string"
+              },
+              "status": {
+                "description": "PUBLISHED, or ARCHIVED once it expired (kept when the archive is on).",
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "url",
+              "asset"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "method",
+          "result"
+        ],
+        "type": "object"
+      }
+    ],
+    "type": "object"
+  }
+}

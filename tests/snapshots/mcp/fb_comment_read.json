@@ -1,0 +1,310 @@
+{
+  "annotations": {
+    "destructive_hint": null,
+    "idempotent_hint": null,
+    "open_world_hint": null,
+    "read_only_hint": true,
+    "title": null
+  },
+  "description": "method list: Top-level comments on a post or reel. Replies under them: `comment replies`, or all for every one.\n\nmethod replies: The replies under a comment.",
+  "input_schema": {
+    "additionalProperties": false,
+    "properties": {
+      "all": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Every comment and reply at any depth, flat, each reply with its parent_id. Default: false. Applies to: list."
+      },
+      "asset": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Which of your Facebook Pages to act as: id, @username or exact name. Omit for the default. Applies to: list, replies."
+      },
+      "comment": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "The comment's id or link. Applies to: replies."
+      },
+      "cursor": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "The next_cursor of the previous page, to read on. Applies to: list, replies."
+      },
+      "limit": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "list: How many comments, 1 to 500. replies: How many replies, 1 to 500. Default: 25. Applies to: list, replies."
+      },
+      "method": {
+        "enum": [
+          "list",
+          "replies"
+        ],
+        "type": "string"
+      },
+      "order": {
+        "anyOf": [
+          {
+            "enum": [
+              "chronological",
+              "reverse"
+            ],
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "chronological (oldest first) or reverse (newest first). Leave out for Meta's own order. Applies to: list."
+      },
+      "post": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "The post's id or link, or a reel's video id, as `post get` takes them. Applies to: list."
+      }
+    },
+    "required": [
+      "method"
+    ],
+    "type": "object"
+  },
+  "output_schema": {
+    "discriminator": {
+      "propertyName": "method"
+    },
+    "oneOf": [
+      {
+        "properties": {
+          "method": {
+            "const": "list"
+          },
+          "result": {
+            "properties": {
+              "items": {
+                "items": {
+                  "description": "A comment on a post or reel, or a reply under one.",
+                  "properties": {
+                    "asset": {
+                      "description": "The asset that acted.",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "username": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id"
+                      ],
+                      "type": "object"
+                    },
+                    "comment_count": {
+                      "description": "Replies under it.",
+                      "type": "integer"
+                    },
+                    "created_time": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "is_hidden": {
+                      "type": "boolean"
+                    },
+                    "like_count": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "parent_id": {
+                      "description": "The comment it replies to; absent on a top-level comment.",
+                      "type": "string"
+                    },
+                    "permalink_url": {
+                      "type": "string"
+                    },
+                    "post_id": {
+                      "description": "The post or reel it is on, when known.",
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    },
+                    "user_id": {
+                      "description": "Who wrote it (Meta's from.id); your Page's id when it was you.",
+                      "type": "string"
+                    },
+                    "user_name": {
+                      "description": "Their name (Meta's from.name).",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "asset"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "next_cursor": {
+                "description": "Pass as `cursor` to read on. Absent when nothing is left.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "items"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "method",
+          "result"
+        ],
+        "type": "object"
+      },
+      {
+        "properties": {
+          "method": {
+            "const": "replies"
+          },
+          "result": {
+            "properties": {
+              "items": {
+                "items": {
+                  "description": "A comment on a post or reel, or a reply under one.",
+                  "properties": {
+                    "asset": {
+                      "description": "The asset that acted.",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "username": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id"
+                      ],
+                      "type": "object"
+                    },
+                    "comment_count": {
+                      "description": "Replies under it.",
+                      "type": "integer"
+                    },
+                    "created_time": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "is_hidden": {
+                      "type": "boolean"
+                    },
+                    "like_count": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "parent_id": {
+                      "description": "The comment it replies to; absent on a top-level comment.",
+                      "type": "string"
+                    },
+                    "permalink_url": {
+                      "type": "string"
+                    },
+                    "post_id": {
+                      "description": "The post or reel it is on, when known.",
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    },
+                    "user_id": {
+                      "description": "Who wrote it (Meta's from.id); your Page's id when it was you.",
+                      "type": "string"
+                    },
+                    "user_name": {
+                      "description": "Their name (Meta's from.name).",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "asset"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "next_cursor": {
+                "description": "Pass as `cursor` to read on. Absent when nothing is left.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "items"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "method",
+          "result"
+        ],
+        "type": "object"
+      }
+    ],
+    "type": "object"
+  }
+}

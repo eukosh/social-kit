@@ -4,9 +4,12 @@ Every login file lists the assets it exposes. An asset runs on its own `token`; 
 another asset of the login (`via`, e.g. an Instagram account through its Page) on that asset's token;
 the login's own account (its id is the login's `user_id`) on the login's token. Anything else is refused,
 never sent with another token.
+
+An asset seen through several logins is served by the one whose token lives longest, ties to the newest.
 """
 
 import os
+import time
 from collections.abc import Generator
 from contextlib import contextmanager
 from contextvars import ContextVar
@@ -26,6 +29,8 @@ class Asset:
     login: str
     """Id of the login serving this asset."""
     token: str = field(default="", repr=False)
+    scopes: frozenset[str] | None = None
+    """Permissions the serving login was granted; None when it recorded none."""
 
     def label(self) -> str:
         handle = f"@{self.username}" if self.username else self.name
@@ -75,7 +80,7 @@ def resolve(platform: Platform, ref: str | None) -> Asset:
 
     Without one: `SKIT_<PLATFORM>`, then the stored default, then the only asset there is.
     """
-    seen = _logged_in(platform.name)
+    seen = logged_in(platform)
     if not seen:
         raise NotAuthorized(f"No {platform.asset_kind} is logged in. Run `skit auth login {platform.name}`.")
     found = [item.asset for item in seen]
@@ -87,7 +92,27 @@ def resolve(platform: Platform, ref: str | None) -> Asset:
     else:
         chosen = _default(platform, found)
     item = next(item for item in seen if item.asset is chosen)
-    return replace(chosen, token=_token(item))
+    return replace(chosen, token=_token(item, platform))
+
+
+def find(platform: Platform, ref: str) -> Asset:
+    """The logged-in asset `ref` names, without its token."""
+    found = [item.asset for item in logged_in(platform)]
+    if not found:
+        raise NotAuthorized(f"No {platform.asset_kind} is logged in. Run `skit auth login {platform.name}`.")
+    return _match(platform, ref.strip(), found)
+
+
+def default(platform: Platform) -> Asset | None:
+    """The asset a command acts as when none is named, without its token; None when it would have to ask."""
+    found = [item.asset for item in logged_in(platform)]
+    variable = f"SKIT_{platform.name.upper()}"
+    try:
+        if (named := _given(os.environ.get(variable))) is not None:
+            return _match(platform, named, found, source=variable)
+        return _default(platform, found)
+    except (InvalidRequest, NotFound):
+        return None
 
 
 def _default(platform: Platform, found: list[Asset]) -> Asset:
@@ -103,27 +128,59 @@ def _default(platform: Platform, found: list[Asset]) -> Asset:
     )
 
 
-def _logged_in(platform: str) -> list[_Seen]:
-    """Assets on `platform` across every login. One seen through several logins is served by the newest."""
+def logged_in(platform: Platform) -> list[_Seen]:
+    """Assets on `platform` across every login, each served by its best login (see the module doc)."""
     directory = config.config_dir() / "logins"
     logins = sorted(
         ((path.stem, config.read_json(path)) for path in directory.glob("*.json")),
-        key=lambda item: item[1].get("issued_at") or 0,
+        key=lambda item: _rank(item[1], platform),
         reverse=True,
     )
     seen: dict[str, _Seen] = {}
     for login_id, login in logins:
         for entry in login.get("assets", []):
             asset_id = str(entry.get("id") or "").strip()
-            if entry.get("platform") != platform or not asset_id or asset_id in seen:
+            if entry.get("platform") != platform.name or not asset_id or asset_id in seen:
                 continue
-            asset = Asset(platform, asset_id, entry.get("username"), entry.get("name"), login_id)
+            scopes = frozenset(login["scopes"]) if isinstance(login.get("scopes"), list) else None
+            asset = Asset(platform.name, asset_id, entry.get("username"), entry.get("name"), login_id, scopes=scopes)
             seen[asset_id] = _Seen(asset, entry, login)
     return list(seen.values())
 
 
-def _token(item: _Seen) -> str:
+def ends_at(login: dict) -> int | None:
+    """When the login's access ends, as a Unix time: its token's expiry or its data-access end, whichever is
+    first. None when neither ends (Meta reports 0)."""
+    ends = [int(value) for value in (login.get("expires_at"), login.get("data_access_expires_at")) if value]
+    return min(ends) if ends else None
+
+
+def issuing_app_matches(login: dict, platform: Platform) -> bool:
+    """False when the login was issued by another app than the one set up now."""
+    expected = config.app_credential(platform.provider, platform.app_id_key)
+    issued = login.get("app_id")
+    return not expected or not issued or str(issued) == str(expected)
+
+
+def _rank(login: dict, platform: Platform) -> tuple:
+    end = ends_at(login)
+    valid = (
+        issuing_app_matches(login, platform)
+        and (login.get("check") or {}).get("valid") is not False
+        and (end is None or end > time.time())
+    )
+    return valid, end is None, end or 0, login.get("issued_at") or 0
+
+
+def _token(item: _Seen, platform: Platform) -> str:
     entry, login = item.entry, item.login
+    if not issuing_app_matches(login, platform):
+        expected = config.app_credential(platform.provider, platform.app_id_key)
+        raise NotAuthorized(
+            f"Login {item.asset.login} was issued by app {login.get('app_id')}, but skit is now set up with app "
+            f"{expected}. Run `skit auth login {platform.name}` again to log in through this app.",
+            reason="login_other_app",
+        )
     if "via" in entry:
         through = str(entry["via"])
         token = next((other.get("token") for other in login.get("assets", []) if str(other.get("id")) == through), "")

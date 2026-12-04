@@ -1,0 +1,4 @@
+interface:
+  display_name: "Social Kit (skit)"
+  short_description: "Post, reply and read insights on Instagram, Facebook Pages and Threads"
+  default_prompt: "Use $social-kit to show my last 5 Instagram posts with their reach."

@@ -1,0 +1,210 @@
+{
+  "annotations": {
+    "destructive_hint": true,
+    "idempotent_hint": false,
+    "open_world_hint": null,
+    "read_only_hint": false,
+    "title": null
+  },
+  "description": "method reply: Comment on a post whose caption mentions you, or reply under a comment on it that mentions you.",
+  "input_schema": {
+    "additionalProperties": false,
+    "properties": {
+      "asset": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Which of your Instagram accounts to act as: id, @username or exact name. Omit for the default. Applies to: reply."
+      },
+      "comment": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Reply under this comment, which must mention you, instead of commenting on the post. Applies to: reply."
+      },
+      "from_": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "The author's @username or profile link. Applies to: reply."
+      },
+      "link": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "The post's link (/p/, /reel/) or the shortcode from it. Applies to: reply."
+      },
+      "method": {
+        "enum": [
+          "reply"
+        ],
+        "type": "string"
+      },
+      "text": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "What to say. Applies to: reply."
+      },
+      "text_file": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Read the text from this file instead (on the command line, - reads standard input). Applies to: reply."
+      }
+    },
+    "required": [
+      "method"
+    ],
+    "type": "object"
+  },
+  "output_schema": {
+    "discriminator": {
+      "propertyName": "method"
+    },
+    "oneOf": [
+      {
+        "properties": {
+          "method": {
+            "const": "reply"
+          },
+          "result": {
+            "description": "The comment as it stands after the write.",
+            "properties": {
+              "asset": {
+                "description": "The asset that acted.",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "username": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "type": "object"
+              },
+              "details": {
+                "properties": {
+                  "pacing": {
+                    "description": "How fast this asset was being written to before this write, from every skit process on this machine.",
+                    "properties": {
+                      "last_write": {
+                        "description": "When the latest of them was.",
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      "limit": {
+                        "description": "Meta's block or limit on this asset still in effect, as its reason.",
+                        "type": "string"
+                      },
+                      "limit_until": {
+                        "description": "When that limit should end.",
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      "writes_last_hour": {
+                        "description": "Earlier writes on this asset in the past hour.",
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "writes_last_hour"
+                    ],
+                    "type": "object"
+                  }
+                },
+                "type": "object"
+              },
+              "hidden": {
+                "type": "boolean"
+              },
+              "id": {
+                "type": "string"
+              },
+              "like_count": {
+                "type": "integer"
+              },
+              "parent_id": {
+                "description": "The comment it replies to; absent on a top-level comment.",
+                "type": "string"
+              },
+              "post_id": {
+                "description": "The post it is on.",
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "timestamp": {
+                "format": "date-time",
+                "type": "string"
+              },
+              "url": {
+                "description": "The post it is on.",
+                "type": "string"
+              },
+              "user_id": {
+                "description": "Their Instagram-scoped id (Meta's from.id).",
+                "type": "string"
+              },
+              "username": {
+                "description": "Who wrote it.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "asset"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "method",
+          "result"
+        ],
+        "type": "object"
+      }
+    ],
+    "type": "object"
+  }
+}

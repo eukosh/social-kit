@@ -1,0 +1,674 @@
+{
+  "annotations": {
+    "destructive_hint": true,
+    "idempotent_hint": false,
+    "open_world_hint": null,
+    "read_only_hint": false,
+    "title": null
+  },
+  "description": "method create: Publish to your grid: one photo is a photo post, one video a reel, two or more items a carousel.\n\nA local file reaches Meta through a temporary Cloudflare Quick Tunnel that lasts only this command\n(needs cloudflared installed); a URL must be public. HEIC is refused: convert it to JPEG first.\nMeta may process a video for up to 15 minutes before skit publishes it.\n\nmethod update: Turn comments on or off on one of your posts. The API can't edit a caption: this is the only edit.\n\nmethod like: Like a post: a photo, reel or carousel, not a story. Liking one you already like changes nothing.\n\nPrivate accounts' posts can't be liked. Meta locks the account out for an hour past 50 likes in 5 seconds.\n\nmethod unlike: Take back your like on a post. Unliking one you don't like changes nothing.",
+  "input_schema": {
+    "additionalProperties": false,
+    "properties": {
+      "ai_generated": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Label the post as made or edited with AI. Default: false. Applies to: create."
+      },
+      "alt_text": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Text describing the photo for people using screen readers. A single photo only. Applies to: create."
+      },
+      "asset": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Which of your Instagram accounts to act as: id, @username or exact name. Omit for the default. Applies to: create, update, like, unlike."
+      },
+      "audio": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Music or an original sound for the reel: an audio_id from `audio search`. Reels only. Applies to: create."
+      },
+      "caption": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "The caption: up to 2,200 characters, 30 hashtags and 20 @mentions. Applies to: create."
+      },
+      "collaborator": {
+        "anyOf": [
+          {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Invite an account as a collaborator (@username); repeat for up to 3. The post shows on their profile once they accept. Applies to: create."
+      },
+      "comment_prompt": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Turn the caption into a prompt inviting comments. Not with poll. Default: false. Applies to: create."
+      },
+      "comments": {
+        "anyOf": [
+          {
+            "enum": [
+              "on",
+              "off"
+            ],
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "on lets people comment, off stops them. Applies to: update."
+      },
+      "cover": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "A reel's cover image: a local file or a URL. Reels only. Applies to: create."
+      },
+      "location": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "The location's Facebook Page id (a Page with an address). Applies to: create."
+      },
+      "media": {
+        "anyOf": [
+          {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "The photos and videos, in order: local files, or URLs starting with http:// or https://. Applies to: create."
+      },
+      "method": {
+        "enum": [
+          "create",
+          "update",
+          "like",
+          "unlike"
+        ],
+        "type": "string"
+      },
+      "no_feed": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Show the reel only in the Reels tab, not on your grid. Reels only. Default: false. Applies to: create."
+      },
+      "poll": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Add a poll: 2 to 4 options split by |, each 1 to 25 characters, e.g. \"Yes|No\". The caption is its question. Not with comment_prompt. Applies to: create."
+      },
+      "post": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "update: The post's id, its link, or the shortcode from its link. like: The post's id; your own posts also by link or shortcode. unlike: The post's id; your own posts also by link or shortcode. Applies to: update, like, unlike."
+      },
+      "sponsor": {
+        "anyOf": [
+          {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "The brand that paid for the post (@username of a Business account); repeat for up to 2. Adds the Paid partnership label. Applies to: create."
+      },
+      "tag": {
+        "anyOf": [
+          {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Tag an account: @username, or @username:x,y with x and y from 0 to 1 placing the tag from the photo's left and top edges (the middle when left out). Repeat for several. On a carousel the tags go on the first item. Applies to: create."
+      },
+      "thumb_offset": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "The reel frame to use as its cover, in milliseconds from the start; cover wins. Reels only. Applies to: create."
+      },
+      "trial": {
+        "anyOf": [
+          {
+            "enum": [
+              "manual",
+              "auto"
+            ],
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Publish a trial reel, shown to non-followers first: manual shares it with your followers when you choose in the app, auto when it performs well. Reels only. Applies to: create."
+      }
+    },
+    "required": [
+      "method"
+    ],
+    "type": "object"
+  },
+  "output_schema": {
+    "discriminator": {
+      "propertyName": "method"
+    },
+    "oneOf": [
+      {
+        "properties": {
+          "method": {
+            "const": "create"
+          },
+          "result": {
+            "description": "The post as it stands after the write.",
+            "properties": {
+              "asset": {
+                "description": "The asset that acted.",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "username": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "type": "object"
+              },
+              "caption": {
+                "type": "string"
+              },
+              "comments_count": {
+                "type": "integer"
+              },
+              "details": {
+                "properties": {
+                  "pacing": {
+                    "description": "How fast this asset was being written to before this write, from every skit process on this machine.",
+                    "properties": {
+                      "last_write": {
+                        "description": "When the latest of them was.",
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      "limit": {
+                        "description": "Meta's block or limit on this asset still in effect, as its reason.",
+                        "type": "string"
+                      },
+                      "limit_until": {
+                        "description": "When that limit should end.",
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      "writes_last_hour": {
+                        "description": "Earlier writes on this asset in the past hour.",
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "writes_last_hour"
+                    ],
+                    "type": "object"
+                  }
+                },
+                "type": "object"
+              },
+              "id": {
+                "type": "string"
+              },
+              "is_comment_enabled": {
+                "type": "boolean"
+              },
+              "kind": {
+                "enum": [
+                  "photo",
+                  "reel",
+                  "carousel"
+                ],
+                "type": "string"
+              },
+              "like_count": {
+                "description": "Absent when the owner hides likes.",
+                "type": "integer"
+              },
+              "media_url": {
+                "description": "The photo or video file. Meta leaves it out for some reels.",
+                "type": "string"
+              },
+              "note": {
+                "type": "string"
+              },
+              "permalink": {
+                "type": "string"
+              },
+              "shortcode": {
+                "type": "string"
+              },
+              "thumbnail_url": {
+                "description": "A reel's cover image.",
+                "type": "string"
+              },
+              "timestamp": {
+                "description": "When it was published.",
+                "format": "date-time",
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              },
+              "username": {
+                "description": "The author, on posts read from other accounts.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "url",
+              "asset"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "method",
+          "result"
+        ],
+        "type": "object"
+      },
+      {
+        "properties": {
+          "method": {
+            "const": "update"
+          },
+          "result": {
+            "description": "The post as it stands after the write.",
+            "properties": {
+              "asset": {
+                "description": "The asset that acted.",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "username": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "type": "object"
+              },
+              "caption": {
+                "type": "string"
+              },
+              "comments_count": {
+                "type": "integer"
+              },
+              "details": {
+                "properties": {
+                  "pacing": {
+                    "description": "How fast this asset was being written to before this write, from every skit process on this machine.",
+                    "properties": {
+                      "last_write": {
+                        "description": "When the latest of them was.",
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      "limit": {
+                        "description": "Meta's block or limit on this asset still in effect, as its reason.",
+                        "type": "string"
+                      },
+                      "limit_until": {
+                        "description": "When that limit should end.",
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      "writes_last_hour": {
+                        "description": "Earlier writes on this asset in the past hour.",
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "writes_last_hour"
+                    ],
+                    "type": "object"
+                  }
+                },
+                "type": "object"
+              },
+              "id": {
+                "type": "string"
+              },
+              "is_comment_enabled": {
+                "type": "boolean"
+              },
+              "kind": {
+                "enum": [
+                  "photo",
+                  "reel",
+                  "carousel"
+                ],
+                "type": "string"
+              },
+              "like_count": {
+                "description": "Absent when the owner hides likes.",
+                "type": "integer"
+              },
+              "media_url": {
+                "description": "The photo or video file. Meta leaves it out for some reels.",
+                "type": "string"
+              },
+              "note": {
+                "type": "string"
+              },
+              "permalink": {
+                "type": "string"
+              },
+              "shortcode": {
+                "type": "string"
+              },
+              "thumbnail_url": {
+                "description": "A reel's cover image.",
+                "type": "string"
+              },
+              "timestamp": {
+                "description": "When it was published.",
+                "format": "date-time",
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              },
+              "username": {
+                "description": "The author, on posts read from other accounts.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "url",
+              "asset"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "method",
+          "result"
+        ],
+        "type": "object"
+      },
+      {
+        "properties": {
+          "method": {
+            "const": "like"
+          },
+          "result": {
+            "description": "A post you liked or unliked.",
+            "properties": {
+              "asset": {
+                "description": "The asset that acted.",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "username": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "type": "object"
+              },
+              "details": {
+                "properties": {
+                  "pacing": {
+                    "description": "How fast this asset was being written to before this write, from every skit process on this machine.",
+                    "properties": {
+                      "last_write": {
+                        "description": "When the latest of them was.",
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      "limit": {
+                        "description": "Meta's block or limit on this asset still in effect, as its reason.",
+                        "type": "string"
+                      },
+                      "limit_until": {
+                        "description": "When that limit should end.",
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      "writes_last_hour": {
+                        "description": "Earlier writes on this asset in the past hour.",
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "writes_last_hour"
+                    ],
+                    "type": "object"
+                  }
+                },
+                "type": "object"
+              },
+              "liked": {
+                "description": "True after a like, false after an unlike.",
+                "type": "boolean"
+              },
+              "post_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "post_id",
+              "liked",
+              "asset"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "method",
+          "result"
+        ],
+        "type": "object"
+      },
+      {
+        "properties": {
+          "method": {
+            "const": "unlike"
+          },
+          "result": {
+            "description": "A post you liked or unliked.",
+            "properties": {
+              "asset": {
+                "description": "The asset that acted.",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "username": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "type": "object"
+              },
+              "details": {
+                "properties": {
+                  "pacing": {
+                    "description": "How fast this asset was being written to before this write, from every skit process on this machine.",
+                    "properties": {
+                      "last_write": {
+                        "description": "When the latest of them was.",
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      "limit": {
+                        "description": "Meta's block or limit on this asset still in effect, as its reason.",
+                        "type": "string"
+                      },
+                      "limit_until": {
+                        "description": "When that limit should end.",
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      "writes_last_hour": {
+                        "description": "Earlier writes on this asset in the past hour.",
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "writes_last_hour"
+                    ],
+                    "type": "object"
+                  }
+                },
+                "type": "object"
+              },
+              "liked": {
+                "description": "True after a like, false after an unlike.",
+                "type": "boolean"
+              },
+              "post_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "post_id",
+              "liked",
+              "asset"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "method",
+          "result"
+        ],
+        "type": "object"
+      }
+    ],
+    "type": "object"
+  }
+}

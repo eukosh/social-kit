@@ -1,0 +1,74 @@
+{
+  "annotations": {
+    "destructive_hint": null,
+    "idempotent_hint": null,
+    "open_world_hint": null,
+    "read_only_hint": true,
+    "title": null
+  },
+  "description": "What is ready per platform, the default assets, and the steps the user still has to take: the Meta app's dashboard, signing in, permissions, linking Instagram to a Page, installing cloudflared. Reads local files only. Walk the user through the steps one at a time; every sign-in runs in their own terminal (`skit auth login`), so credentials and tokens never pass through you.",
+  "input_schema": {
+    "additionalProperties": false,
+    "properties": {},
+    "type": "object"
+  },
+  "output_schema": {
+    "properties": {
+      "cloudflared": {
+        "description": "Its version, or not installed.",
+        "type": "string"
+      },
+      "defaults": {
+        "additionalProperties": {
+          "type": "string"
+        },
+        "description": "Per platform, the asset commands act as when none is named.",
+        "type": "object"
+      },
+      "ready": {
+        "additionalProperties": {
+          "type": "boolean"
+        },
+        "description": "Per platform: at least one asset is logged in.",
+        "type": "object"
+      },
+      "skipped": {
+        "default": [],
+        "description": "What the user chose to skip at sign-in (permissions, or instagram); not asked again.",
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "steps": {
+        "description": "What is left, in order. Empty when everything is set up.",
+        "items": {
+          "properties": {
+            "tasks": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "title": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "title",
+            "tasks"
+          ],
+          "type": "object"
+        },
+        "type": "array"
+      }
+    },
+    "required": [
+      "ready",
+      "defaults",
+      "cloudflared",
+      "steps"
+    ],
+    "type": "object"
+  }
+}

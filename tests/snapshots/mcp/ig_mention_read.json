@@ -1,0 +1,223 @@
+{
+  "annotations": {
+    "destructive_hint": null,
+    "idempotent_hint": null,
+    "open_world_hint": null,
+    "read_only_hint": true,
+    "title": null
+  },
+  "description": "method get: A post whose caption mentions you, with its comments, from its link (as Instagram's notification gives it).\n\nThe author must be a Business or Creator account. Mentions only in a comment, and in stories, can't be read\nthis way (story mentions arrive as messages).",
+  "input_schema": {
+    "additionalProperties": false,
+    "properties": {
+      "asset": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Which of your Instagram accounts to act as: id, @username or exact name. Omit for the default. Applies to: get."
+      },
+      "from_": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "The author's @username or profile link. Applies to: get."
+      },
+      "link": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "The post's link (/p/, /reel/) or the shortcode from it. Applies to: get."
+      },
+      "method": {
+        "enum": [
+          "get"
+        ],
+        "type": "string"
+      }
+    },
+    "required": [
+      "method"
+    ],
+    "type": "object"
+  },
+  "output_schema": {
+    "discriminator": {
+      "propertyName": "method"
+    },
+    "oneOf": [
+      {
+        "properties": {
+          "method": {
+            "const": "get"
+          },
+          "result": {
+            "description": "Another account's post whose caption mentions you, with its comments.",
+            "properties": {
+              "asset": {
+                "description": "The asset that acted.",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "username": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "type": "object"
+              },
+              "caption": {
+                "type": "string"
+              },
+              "comments": {
+                "description": "As Meta returns them with the post.",
+                "items": {
+                  "description": "A comment on a post, or a reply under one.",
+                  "properties": {
+                    "asset": {
+                      "description": "The asset that acted.",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "username": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id"
+                      ],
+                      "type": "object"
+                    },
+                    "hidden": {
+                      "type": "boolean"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "like_count": {
+                      "type": "integer"
+                    },
+                    "parent_id": {
+                      "description": "The comment it replies to; absent on a top-level comment.",
+                      "type": "string"
+                    },
+                    "post_id": {
+                      "description": "The post it is on.",
+                      "type": "string"
+                    },
+                    "text": {
+                      "type": "string"
+                    },
+                    "timestamp": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "url": {
+                      "description": "The post it is on.",
+                      "type": "string"
+                    },
+                    "user_id": {
+                      "description": "Their Instagram-scoped id (Meta's from.id).",
+                      "type": "string"
+                    },
+                    "username": {
+                      "description": "Who wrote it.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "asset"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "comments_count": {
+                "type": "integer"
+              },
+              "id": {
+                "type": "string"
+              },
+              "is_comment_enabled": {
+                "type": "boolean"
+              },
+              "kind": {
+                "enum": [
+                  "photo",
+                  "reel",
+                  "carousel"
+                ],
+                "type": "string"
+              },
+              "like_count": {
+                "description": "Absent when the owner hides likes.",
+                "type": "integer"
+              },
+              "media_url": {
+                "description": "The photo or video file. Meta leaves it out for some reels.",
+                "type": "string"
+              },
+              "permalink": {
+                "type": "string"
+              },
+              "shortcode": {
+                "type": "string"
+              },
+              "thumbnail_url": {
+                "description": "A reel's cover image.",
+                "type": "string"
+              },
+              "timestamp": {
+                "description": "When it was published.",
+                "format": "date-time",
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              },
+              "username": {
+                "description": "The author, on posts read from other accounts.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "url",
+              "asset"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "method",
+          "result"
+        ],
+        "type": "object"
+      }
+    ],
+    "type": "object"
+  }
+}

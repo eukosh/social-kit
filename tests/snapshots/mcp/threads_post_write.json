@@ -1,0 +1,666 @@
+{
+  "annotations": {
+    "destructive_hint": true,
+    "idempotent_hint": false,
+    "open_world_hint": null,
+    "read_only_hint": false,
+    "title": null
+  },
+  "description": "method create: Publish a post: no media is a text post, one image or video an image or video post, 2 to 20 a carousel.\n\nA local file reaches Meta through a temporary Cloudflare Quick Tunnel that lasts only this command\n(needs cloudflared installed); a URL must be public. Images: JPEG or PNG up to 8 MB. Videos: MP4 or MOV\nup to 5 min and 1 GB. Text: up to 500 characters, emoji counting as their UTF-8 bytes; Meta checks it.\nAt most 5 unique links per post. 250 posts per 24 h (`post quota`).\n\nMarkup: ||text|| in the text is a spoiler. In the long text **bold**, *italic*, ==highlight==,\n++underline++, ~~strike~~ and ***bold italic*** style the words between them; styles may nest but not\npartly overlap. A backslash before a marker keeps it as written.\n\nRefused before any call: long text (long_text or long_text_file) with poll; long_text with long_text_file;\nlong_text_link with link, or without long text; ghost with any option but the text; link, gif, poll and\nlong text with media; alt_text and spoiler without media.\n\nmethod repost: Repost a post to your profile. `post unrepost` takes it back.\n\nIn development mode Threads reaches your own posts, the replies under them and Threads Testers' posts only.\n\nmethod unrepost: Take back your repost of a post, found among your posts newest first. Counts against the 100 deletes\nper 24 h (`post quota`). No repost of it is success, with already_gone.",
+  "input_schema": {
+    "additionalProperties": false,
+    "properties": {
+      "alt_text": {
+        "anyOf": [
+          {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Text describing a media item for screen readers; repeat for each item, in order. Applies to: create."
+      },
+      "asset": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Which of your Threads accounts to act as: id, @username or exact name. Omit for the default. Applies to: create, repost, unrepost."
+      },
+      "countries": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Show the post only in these countries: two-letter codes split by commas, e.g. DE,AT. Accounts Meta made eligible only. Applies to: create."
+      },
+      "ghost": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Publish a ghost post: text only, archived after 24 h. Default: false. Applies to: create."
+      },
+      "gif": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Add a GIF by its GIPHY id. Text posts only. Applies to: create."
+      },
+      "link": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "A URL shown as a link card. Text posts only. Applies to: create."
+      },
+      "long_text": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Text up to 10,000 characters attached below the text, with styling. Text posts only. Applies to: create."
+      },
+      "long_text_file": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Read the long text from this file instead (on the command line, - reads standard input). Applies to: create."
+      },
+      "long_text_link": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "A URL shown at the end of the long text. Not with link. Applies to: create."
+      },
+      "media": {
+        "anyOf": [
+          {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Images and videos, in order: local files, or URLs starting with http:// or https://. Applies to: create."
+      },
+      "method": {
+        "enum": [
+          "create",
+          "repost",
+          "unrepost"
+        ],
+        "type": "string"
+      },
+      "poll": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Add a poll: 2 to 4 options split by |, each 1 to 25 characters, e.g. \"Yes|No\". Text posts only; it can't be closed. Applies to: create."
+      },
+      "post": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "repost: The post's id; your own posts and replies also by link or shortcode. unrepost: The reposted post's id; your own posts and replies also by link or shortcode. Applies to: repost, unrepost."
+      },
+      "quote": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Quote a post: its id, or your own post's or reply's link or shortcode. In development mode only your own posts, the replies under them and Threads Testers' posts. Applies to: create."
+      },
+      "raw": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Send the text and long text as written: no spoilers, no styling, backslashes kept. Default: false. Applies to: create."
+      },
+      "reply_approval": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Hold replies until you approve them. Default: false. Applies to: create."
+      },
+      "spoiler": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Blur the media as a spoiler (on a carousel, every item). Default: false. Applies to: create."
+      },
+      "text": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "What to say. Needed without media or a GIF. Applies to: create."
+      },
+      "text_file": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Read the text from this file instead (on the command line, - reads standard input). Applies to: create."
+      },
+      "topic": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "One topic tag: 1 to 50 characters, without . or &. Applies to: create."
+      },
+      "who_can_reply": {
+        "anyOf": [
+          {
+            "enum": [
+              "everyone",
+              "following",
+              "followers",
+              "mentioned",
+              "author"
+            ],
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Who may reply: everyone (default), following (accounts you follow), followers, mentioned (accounts mentioned in the text) or author (only you). Applies to: create."
+      }
+    },
+    "required": [
+      "method"
+    ],
+    "type": "object"
+  },
+  "output_schema": {
+    "discriminator": {
+      "propertyName": "method"
+    },
+    "oneOf": [
+      {
+        "properties": {
+          "method": {
+            "const": "create"
+          },
+          "result": {
+            "description": "The post as published.",
+            "properties": {
+              "alt_text": {
+                "type": "string"
+              },
+              "asset": {
+                "description": "The asset that acted.",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "username": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "type": "object"
+              },
+              "details": {
+                "properties": {
+                  "pacing": {
+                    "description": "How fast this asset was being written to before this write, from every skit process on this machine.",
+                    "properties": {
+                      "last_write": {
+                        "description": "When the latest of them was.",
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      "limit": {
+                        "description": "Meta's block or limit on this asset still in effect, as its reason.",
+                        "type": "string"
+                      },
+                      "limit_until": {
+                        "description": "When that limit should end.",
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      "writes_last_hour": {
+                        "description": "Earlier writes on this asset in the past hour.",
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "writes_last_hour"
+                    ],
+                    "type": "object"
+                  }
+                },
+                "type": "object"
+              },
+              "ghost_post_expiration_timestamp": {
+                "description": "On a ghost post: when it expires or expired.",
+                "format": "date-time",
+                "type": "string"
+              },
+              "ghost_post_status": {
+                "description": "On a ghost post: ACTIVE, or ARCHIVED once expired.",
+                "enum": [
+                  "ACTIVE",
+                  "ARCHIVED"
+                ],
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              },
+              "is_quote_post": {
+                "type": "boolean"
+              },
+              "kind": {
+                "description": "text also covers posts with a GIF or a poll.",
+                "enum": [
+                  "text",
+                  "image",
+                  "video",
+                  "carousel",
+                  "audio",
+                  "repost"
+                ],
+                "type": "string"
+              },
+              "link_attachment_url": {
+                "type": "string"
+              },
+              "media_url": {
+                "description": "The image or video file.",
+                "type": "string"
+              },
+              "note": {
+                "type": "string"
+              },
+              "permalink": {
+                "type": "string"
+              },
+              "reposted_post": {
+                "description": "On a repost: the id of the post it reposts.",
+                "type": "string"
+              },
+              "shortcode": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "thumbnail_url": {
+                "description": "A video's cover image.",
+                "type": "string"
+              },
+              "timestamp": {
+                "description": "When it was published.",
+                "format": "date-time",
+                "type": "string"
+              },
+              "topic_tag": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              },
+              "username": {
+                "description": "The author.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "url",
+              "asset"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "method",
+          "result"
+        ],
+        "type": "object"
+      },
+      {
+        "properties": {
+          "method": {
+            "const": "repost"
+          },
+          "result": {
+            "description": "The post as published.",
+            "properties": {
+              "alt_text": {
+                "type": "string"
+              },
+              "asset": {
+                "description": "The asset that acted.",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "username": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "type": "object"
+              },
+              "details": {
+                "properties": {
+                  "pacing": {
+                    "description": "How fast this asset was being written to before this write, from every skit process on this machine.",
+                    "properties": {
+                      "last_write": {
+                        "description": "When the latest of them was.",
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      "limit": {
+                        "description": "Meta's block or limit on this asset still in effect, as its reason.",
+                        "type": "string"
+                      },
+                      "limit_until": {
+                        "description": "When that limit should end.",
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      "writes_last_hour": {
+                        "description": "Earlier writes on this asset in the past hour.",
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "writes_last_hour"
+                    ],
+                    "type": "object"
+                  }
+                },
+                "type": "object"
+              },
+              "ghost_post_expiration_timestamp": {
+                "description": "On a ghost post: when it expires or expired.",
+                "format": "date-time",
+                "type": "string"
+              },
+              "ghost_post_status": {
+                "description": "On a ghost post: ACTIVE, or ARCHIVED once expired.",
+                "enum": [
+                  "ACTIVE",
+                  "ARCHIVED"
+                ],
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              },
+              "is_quote_post": {
+                "type": "boolean"
+              },
+              "kind": {
+                "description": "text also covers posts with a GIF or a poll.",
+                "enum": [
+                  "text",
+                  "image",
+                  "video",
+                  "carousel",
+                  "audio",
+                  "repost"
+                ],
+                "type": "string"
+              },
+              "link_attachment_url": {
+                "type": "string"
+              },
+              "media_url": {
+                "description": "The image or video file.",
+                "type": "string"
+              },
+              "note": {
+                "type": "string"
+              },
+              "permalink": {
+                "type": "string"
+              },
+              "reposted_post": {
+                "description": "On a repost: the id of the post it reposts.",
+                "type": "string"
+              },
+              "shortcode": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "thumbnail_url": {
+                "description": "A video's cover image.",
+                "type": "string"
+              },
+              "timestamp": {
+                "description": "When it was published.",
+                "format": "date-time",
+                "type": "string"
+              },
+              "topic_tag": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              },
+              "username": {
+                "description": "The author.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "url",
+              "asset"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "method",
+          "result"
+        ],
+        "type": "object"
+      },
+      {
+        "properties": {
+          "method": {
+            "const": "unrepost"
+          },
+          "result": {
+            "description": "A repost taken back.",
+            "properties": {
+              "already_gone": {
+                "description": "True when you had no repost of it; success too.",
+                "type": "boolean"
+              },
+              "asset": {
+                "description": "The asset that acted.",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "username": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "type": "object"
+              },
+              "details": {
+                "properties": {
+                  "pacing": {
+                    "description": "How fast this asset was being written to before this write, from every skit process on this machine.",
+                    "properties": {
+                      "last_write": {
+                        "description": "When the latest of them was.",
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      "limit": {
+                        "description": "Meta's block or limit on this asset still in effect, as its reason.",
+                        "type": "string"
+                      },
+                      "limit_until": {
+                        "description": "When that limit should end.",
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      "writes_last_hour": {
+                        "description": "Earlier writes on this asset in the past hour.",
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "writes_last_hour"
+                    ],
+                    "type": "object"
+                  }
+                },
+                "type": "object"
+              },
+              "id": {
+                "description": "The repost deleted. Absent when there was none.",
+                "type": "string"
+              },
+              "note": {
+                "type": "string"
+              },
+              "reposted_post": {
+                "description": "The post it reposted.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "reposted_post",
+              "asset"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "method",
+          "result"
+        ],
+        "type": "object"
+      }
+    ],
+    "type": "object"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "social-kit",
+  "owner": {
+    "name": "Eugene Kosharnyi",
+    "url": "https://github.com/eukosh"
+  },
+  "description": "The social-kit skill for the skit CLI.",
+  "plugins": [
+    {
+      "name": "social-kit",
+      "source": "./",
+      "description": "Publish, reply, message and read insights on Instagram, Facebook Pages and Threads through the skit CLI.",
+      "category": "productivity",
+      "keywords": ["instagram", "facebook", "threads", "social-media", "cli"]
+    }
+  ]
+}

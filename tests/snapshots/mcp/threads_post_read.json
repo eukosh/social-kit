@@ -1,0 +1,860 @@
+{
+  "annotations": {
+    "destructive_hint": null,
+    "idempotent_hint": null,
+    "open_world_hint": null,
+    "read_only_hint": true,
+    "title": null
+  },
+  "description": "method list: Posts and reposts, newest first: yours, your ghost posts, or another account's public posts.\nReplies are not posts: see `reply list`.\n\nAnother account's posts come through discovery: public profiles with 100 or more followers, 1,000 lookups\na day; until the app passes App Review, only @threads, @meta, @instagram and @facebook.\n\nWith insights or metric, each of your posts carries its lifetime insights, read in the same request as\nthe page. A repost has none.\n\nmethod get: One post by id; your own also by link or shortcode, found by reading your posts newest first.\n\nmethod search: Public posts matching a keyword or topic, the most popular first; or, with history, your recent searches.\n\nUntil the app passes App Review, Threads searches only your own posts. 2,200 searches per 24 h; one that\nfinds nothing doesn't count.\n\nmethod quota: Posts, replies and deletes used and left in the rolling 24 h: 250 posts (a carousel is one),\n1,000 replies, 100 deletes. Meta updates the counts with a delay.\n\nReplies and deletes are read only when the login has threads_manage_replies and threads_delete.\n\nmethod insights: A post's insights over its lifetime. Takes a reply's id too: Meta doesn't tell them apart.\n\nreplies counts every reply under a post, but only the direct ones under a reply. clicks is\n{total, by_link: {url: n}}. A repost has no insights.",
+  "input_schema": {
+    "additionalProperties": false,
+    "properties": {
+      "asset": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Which of your Threads accounts to act as: id, @username or exact name. Omit for the default. Applies to: list, get, search, quota, insights."
+      },
+      "author": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Only posts by this account: @username or profile link. Applies to: search."
+      },
+      "cursor": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "The next_cursor of the previous page, to read on. Applies to: list, search."
+      },
+      "ghost": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Your ghost posts, active and archived, instead. Default: false. Applies to: list."
+      },
+      "history": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "The keywords you searched recently, instead of searching. Takes no other option. Default: false. Applies to: search."
+      },
+      "insights": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Add each post's default insights: what `post insights` reads. Your own posts only. Default: false. Applies to: list."
+      },
+      "limit": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "How many posts, 1 to 500. Default: 25. Applies to: list, search."
+      },
+      "method": {
+        "enum": [
+          "list",
+          "get",
+          "search",
+          "quota",
+          "insights"
+        ],
+        "type": "string"
+      },
+      "metric": {
+        "anyOf": [
+          {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "A metric to read instead of the default set; repeat for several. Sent as typed. Known: views, likes, replies, reposts, quotes, shares, clicks. Applies to: list, insights."
+      },
+      "post": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "get: The post's id; your own posts also by link (threads.com or threads.net) or shortcode. insights: The post's id, its link, or the shortcode from its link. Applies to: get, insights."
+      },
+      "query": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "The keyword(s), or with topic the topic tag. Needed unless history. Applies to: search."
+      },
+      "recent": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "The most recent posts first instead of the most popular. Default: false. Applies to: search."
+      },
+      "since": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Only posts published from then: ISO date or datetime (naive is local time), or a span back like 12h, 3d, 2w. Applies to: list, search."
+      },
+      "topic": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Search the query as a topic tag instead of a keyword. Default: false. Applies to: search."
+      },
+      "type": {
+        "anyOf": [
+          {
+            "enum": [
+              "text",
+              "image",
+              "video"
+            ],
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Only text, image or video posts. Applies to: search."
+      },
+      "until": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Only posts published before then, in the same forms as since. Applies to: list, search."
+      },
+      "user": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Another account's @username or profile link. Omit for your own posts. Applies to: list."
+      }
+    },
+    "required": [
+      "method"
+    ],
+    "type": "object"
+  },
+  "output_schema": {
+    "discriminator": {
+      "propertyName": "method"
+    },
+    "oneOf": [
+      {
+        "properties": {
+          "method": {
+            "const": "list"
+          },
+          "result": {
+            "properties": {
+              "items": {
+                "items": {
+                  "description": "A text, image, video or carousel post, or a repost of someone else's.",
+                  "properties": {
+                    "alt_text": {
+                      "type": "string"
+                    },
+                    "asset": {
+                      "description": "The asset that acted.",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "username": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id"
+                      ],
+                      "type": "object"
+                    },
+                    "ghost_post_expiration_timestamp": {
+                      "description": "On a ghost post: when it expires or expired.",
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "ghost_post_status": {
+                      "description": "On a ghost post: ACTIVE, or ARCHIVED once expired.",
+                      "enum": [
+                        "ACTIVE",
+                        "ARCHIVED"
+                      ],
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "insights": {
+                      "additionalProperties": {
+                        "anyOf": [
+                          {
+                            "type": "integer"
+                          },
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "additionalProperties": true,
+                            "type": "object"
+                          }
+                        ]
+                      },
+                      "description": "`post list` with insights or metric: lifetime values by Meta's metric names. Metrics that don't apply to the post, or that Meta has no value for, are left out.",
+                      "type": "object"
+                    },
+                    "is_quote_post": {
+                      "type": "boolean"
+                    },
+                    "kind": {
+                      "description": "text also covers posts with a GIF or a poll.",
+                      "enum": [
+                        "text",
+                        "image",
+                        "video",
+                        "carousel",
+                        "audio",
+                        "repost"
+                      ],
+                      "type": "string"
+                    },
+                    "link_attachment_url": {
+                      "type": "string"
+                    },
+                    "media_url": {
+                      "description": "The image or video file.",
+                      "type": "string"
+                    },
+                    "permalink": {
+                      "type": "string"
+                    },
+                    "reposted_post": {
+                      "description": "On a repost: the id of the post it reposts.",
+                      "type": "string"
+                    },
+                    "shortcode": {
+                      "type": "string"
+                    },
+                    "text": {
+                      "type": "string"
+                    },
+                    "thumbnail_url": {
+                      "description": "A video's cover image.",
+                      "type": "string"
+                    },
+                    "timestamp": {
+                      "description": "When it was published.",
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "topic_tag": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    },
+                    "username": {
+                      "description": "The author.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "kind",
+                    "url",
+                    "asset"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "next_cursor": {
+                "description": "Pass as `cursor` to read on. Absent when nothing is left.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "items"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "method",
+          "result"
+        ],
+        "type": "object"
+      },
+      {
+        "properties": {
+          "method": {
+            "const": "get"
+          },
+          "result": {
+            "description": "A text, image, video or carousel post, or a repost of someone else's.",
+            "properties": {
+              "alt_text": {
+                "type": "string"
+              },
+              "asset": {
+                "description": "The asset that acted.",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "username": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "type": "object"
+              },
+              "ghost_post_expiration_timestamp": {
+                "description": "On a ghost post: when it expires or expired.",
+                "format": "date-time",
+                "type": "string"
+              },
+              "ghost_post_status": {
+                "description": "On a ghost post: ACTIVE, or ARCHIVED once expired.",
+                "enum": [
+                  "ACTIVE",
+                  "ARCHIVED"
+                ],
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              },
+              "is_quote_post": {
+                "type": "boolean"
+              },
+              "kind": {
+                "description": "text also covers posts with a GIF or a poll.",
+                "enum": [
+                  "text",
+                  "image",
+                  "video",
+                  "carousel",
+                  "audio",
+                  "repost"
+                ],
+                "type": "string"
+              },
+              "link_attachment_url": {
+                "type": "string"
+              },
+              "media_url": {
+                "description": "The image or video file.",
+                "type": "string"
+              },
+              "permalink": {
+                "type": "string"
+              },
+              "reposted_post": {
+                "description": "On a repost: the id of the post it reposts.",
+                "type": "string"
+              },
+              "shortcode": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "thumbnail_url": {
+                "description": "A video's cover image.",
+                "type": "string"
+              },
+              "timestamp": {
+                "description": "When it was published.",
+                "format": "date-time",
+                "type": "string"
+              },
+              "topic_tag": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              },
+              "username": {
+                "description": "The author.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "url",
+              "asset"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "method",
+          "result"
+        ],
+        "type": "object"
+      },
+      {
+        "properties": {
+          "method": {
+            "const": "search"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "properties": {
+                  "items": {
+                    "items": {
+                      "description": "A text, image, video or carousel post, or a repost of someone else's.",
+                      "properties": {
+                        "alt_text": {
+                          "type": "string"
+                        },
+                        "asset": {
+                          "description": "The asset that acted.",
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "username": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id"
+                          ],
+                          "type": "object"
+                        },
+                        "ghost_post_expiration_timestamp": {
+                          "description": "On a ghost post: when it expires or expired.",
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "ghost_post_status": {
+                          "description": "On a ghost post: ACTIVE, or ARCHIVED once expired.",
+                          "enum": [
+                            "ACTIVE",
+                            "ARCHIVED"
+                          ],
+                          "type": "string"
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "is_quote_post": {
+                          "type": "boolean"
+                        },
+                        "kind": {
+                          "description": "text also covers posts with a GIF or a poll.",
+                          "enum": [
+                            "text",
+                            "image",
+                            "video",
+                            "carousel",
+                            "audio",
+                            "repost"
+                          ],
+                          "type": "string"
+                        },
+                        "link_attachment_url": {
+                          "type": "string"
+                        },
+                        "media_url": {
+                          "description": "The image or video file.",
+                          "type": "string"
+                        },
+                        "permalink": {
+                          "type": "string"
+                        },
+                        "reposted_post": {
+                          "description": "On a repost: the id of the post it reposts.",
+                          "type": "string"
+                        },
+                        "shortcode": {
+                          "type": "string"
+                        },
+                        "text": {
+                          "type": "string"
+                        },
+                        "thumbnail_url": {
+                          "description": "A video's cover image.",
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "description": "When it was published.",
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "topic_tag": {
+                          "type": "string"
+                        },
+                        "url": {
+                          "type": "string"
+                        },
+                        "username": {
+                          "description": "The author.",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind",
+                        "url",
+                        "asset"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
+                  "next_cursor": {
+                    "description": "Pass as `cursor` to read on. Absent when nothing is left.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "items"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "items": {
+                    "items": {
+                      "description": "A search you ran recently.",
+                      "properties": {
+                        "query": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "description": "When you searched it.",
+                          "format": "date-time",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "query"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
+                  "next_cursor": {
+                    "description": "Pass as `cursor` to read on. Absent when nothing is left.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "items"
+                ],
+                "type": "object"
+              }
+            ]
+          }
+        },
+        "required": [
+          "method",
+          "result"
+        ],
+        "type": "object"
+      },
+      {
+        "properties": {
+          "method": {
+            "const": "quota"
+          },
+          "result": {
+            "properties": {
+              "asset": {
+                "description": "The asset that acted.",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "username": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "type": "object"
+              },
+              "deletes": {
+                "description": "One of Meta's publishing limits, over a rolling window.",
+                "properties": {
+                  "left": {
+                    "type": "integer"
+                  },
+                  "quota_duration": {
+                    "description": "The window, in seconds.",
+                    "type": "integer"
+                  },
+                  "quota_total": {
+                    "type": "integer"
+                  },
+                  "quota_usage": {
+                    "description": "Used in the window. Meta updates it with a delay.",
+                    "type": "integer"
+                  }
+                },
+                "type": "object"
+              },
+              "note": {
+                "type": "string"
+              },
+              "posts": {
+                "description": "One of Meta's publishing limits, over a rolling window.",
+                "properties": {
+                  "left": {
+                    "type": "integer"
+                  },
+                  "quota_duration": {
+                    "description": "The window, in seconds.",
+                    "type": "integer"
+                  },
+                  "quota_total": {
+                    "type": "integer"
+                  },
+                  "quota_usage": {
+                    "description": "Used in the window. Meta updates it with a delay.",
+                    "type": "integer"
+                  }
+                },
+                "type": "object"
+              },
+              "replies": {
+                "description": "One of Meta's publishing limits, over a rolling window.",
+                "properties": {
+                  "left": {
+                    "type": "integer"
+                  },
+                  "quota_duration": {
+                    "description": "The window, in seconds.",
+                    "type": "integer"
+                  },
+                  "quota_total": {
+                    "type": "integer"
+                  },
+                  "quota_usage": {
+                    "description": "Used in the window. Meta updates it with a delay.",
+                    "type": "integer"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "required": [
+              "asset"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "method",
+          "result"
+        ],
+        "type": "object"
+      },
+      {
+        "properties": {
+          "method": {
+            "const": "insights"
+          },
+          "result": {
+            "properties": {
+              "asset": {
+                "description": "The asset that acted.",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "username": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "type": "object"
+              },
+              "metrics": {
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "items": {
+                        "properties": {
+                          "end_time": {
+                            "description": "End of the day this value covers.",
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "value": {
+                            "anyOf": [
+                              {
+                                "type": "integer"
+                              },
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "additionalProperties": true,
+                                "type": "object"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "end_time",
+                          "value"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    {
+                      "additionalProperties": true,
+                      "type": "object"
+                    }
+                  ]
+                },
+                "description": "Meta's metric names as keys. A number; with breakdowns {total, by_<breakdown>: {value: n}}; with daily a list of {end_time, value}.",
+                "type": "object"
+              },
+              "missing": {
+                "description": "Metrics asked for that Meta left out of its answer.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "note": {
+                "type": "string"
+              },
+              "since": {
+                "description": "Start of the range Meta used. Absent for lifetime metrics.",
+                "format": "date-time",
+                "type": "string"
+              },
+              "until": {
+                "description": "End of the range Meta used. Absent for lifetime metrics.",
+                "format": "date-time",
+                "type": "string"
+              }
+            },
+            "required": [
+              "asset",
+              "metrics"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "method",
+          "result"
+        ],
+        "type": "object"
+      }
+    ],
+    "type": "object"
+  }
+}

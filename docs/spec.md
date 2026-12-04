@@ -533,7 +533,7 @@ From [Decide insights: metrics, periods and breakdowns per platform](https://git
 - `ig profile|post|story insights`, `fb page|post insights`, `th profile|post|reply insights`. `th reply insights REPLY` has a post's metrics and resolves a permalink by scanning your replies; `th post insights` also takes a reply id, since Meta doesn't tell them apart.
 - `ig profile audience`, `fb page audience`, `th profile audience`.
 - `post list --insights` (the kind's default set per item) and `post list --metric NAME` on all three platforms, read through field expansion: one request per page, not one per post.
-- MCP: no new tools. `audience` and `insights` are methods of `<platform>_profile_read` (`fb_page_read`), `reply insights` of `th_reply_read`. Still 37 tools.
+- MCP: no new tools. `audience` and `insights` are methods of `<platform>_profile_read` (`fb_page_read`), `reply insights` of `threads_reply_read`. Still 37 tools.
 
 ### Output
 

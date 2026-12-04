@@ -1,0 +1,177 @@
+{
+  "annotations": {
+    "destructive_hint": null,
+    "idempotent_hint": null,
+    "open_world_hint": null,
+    "read_only_hint": true,
+    "title": null
+  },
+  "description": "method search: Music or original sounds for a reel, by keyword. Pass an audio_id to `post create --audio`.",
+  "input_schema": {
+    "additionalProperties": false,
+    "properties": {
+      "asset": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Which of your Instagram accounts to act as: id, @username or exact name. Omit for the default. Applies to: search."
+      },
+      "method": {
+        "enum": [
+          "search"
+        ],
+        "type": "string"
+      },
+      "music": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Licensed music (the default). Default: false. Applies to: search."
+      },
+      "original": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Original sounds from other reels. Default: false. Applies to: search."
+      },
+      "query": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Keywords: a title, artist or account. Applies to: search."
+      }
+    },
+    "required": [
+      "method"
+    ],
+    "type": "object"
+  },
+  "output_schema": {
+    "discriminator": {
+      "propertyName": "method"
+    },
+    "oneOf": [
+      {
+        "properties": {
+          "method": {
+            "const": "search"
+          },
+          "result": {
+            "properties": {
+              "items": {
+                "items": {
+                  "description": "A track or original sound a reel can use.",
+                  "properties": {
+                    "asset": {
+                      "description": "The asset that acted.",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "username": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id"
+                      ],
+                      "type": "object"
+                    },
+                    "audio_id": {
+                      "description": "Pass to `post create --audio`.",
+                      "type": "string"
+                    },
+                    "cover_artwork_thumbnail_uri": {
+                      "description": "Music only.",
+                      "type": "string"
+                    },
+                    "display_artist": {
+                      "description": "Music only.",
+                      "type": "string"
+                    },
+                    "download_url": {
+                      "description": "A preview; expires after about 1.5 days.",
+                      "type": "string"
+                    },
+                    "duration_in_ms": {
+                      "type": "integer"
+                    },
+                    "ig_username": {
+                      "description": "Original sounds only: whose sound it is.",
+                      "type": "string"
+                    },
+                    "is_ads_eligible": {
+                      "type": "boolean"
+                    },
+                    "kind": {
+                      "enum": [
+                        "music",
+                        "original"
+                      ],
+                      "type": "string"
+                    },
+                    "on_platform_audio_preview_link": {
+                      "type": "string"
+                    },
+                    "profile_picture_url": {
+                      "description": "Original sounds only.",
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "audio_id",
+                    "kind",
+                    "asset"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "next_cursor": {
+                "description": "Pass as `cursor` to read on. Absent when nothing is left.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "items"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "method",
+          "result"
+        ],
+        "type": "object"
+      }
+    ],
+    "type": "object"
+  }
+}

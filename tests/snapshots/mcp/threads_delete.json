@@ -1,0 +1,205 @@
+{
+  "annotations": {
+    "destructive_hint": true,
+    "idempotent_hint": false,
+    "open_world_hint": null,
+    "read_only_hint": false,
+    "title": null
+  },
+  "description": "Delete a post or reply: the only way to delete, in two calls. First without confirm: it deletes nothing and answers confirmation_required with what it would delete and, in details.rerun, the call that deletes it. Show that to the user and ask; only if they agree, make that call. Something already gone is success, with already_gone.\n\nkind post: Delete one of your posts. 100 deletes per 24 h (`post quota`).\n\nkind reply: Delete one of your replies. 100 deletes per 24 h, shared with posts (`post quota`).",
+  "input_schema": {
+    "additionalProperties": false,
+    "properties": {
+      "asset": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Which of your Threads accounts to act as: id, @username or exact name. Omit for the default."
+      },
+      "confirm": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "The target's id, once the user agreed to delete it. Leave it out of the first call."
+      },
+      "id": {
+        "description": "post: The post's id, its link, or the shortcode from its link. reply: The reply's id, its link, or the shortcode from its link.",
+        "type": "string"
+      },
+      "kind": {
+        "enum": [
+          "post",
+          "reply"
+        ],
+        "type": "string"
+      }
+    },
+    "required": [
+      "kind",
+      "id"
+    ],
+    "type": "object"
+  },
+  "output_schema": {
+    "discriminator": {
+      "propertyName": "kind"
+    },
+    "oneOf": [
+      {
+        "properties": {
+          "kind": {
+            "const": "post"
+          },
+          "result": {
+            "description": "A post or reply deleted, as it stood just before.",
+            "properties": {
+              "already_gone": {
+                "description": "True when Meta had no such thing to delete; success too.",
+                "type": "boolean"
+              },
+              "asset": {
+                "description": "The asset that acted.",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "username": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "type": "object"
+              },
+              "id": {
+                "type": "string"
+              },
+              "kind": {
+                "description": "Absent when it was already gone.",
+                "enum": [
+                  "text",
+                  "image",
+                  "video",
+                  "carousel",
+                  "audio",
+                  "repost"
+                ],
+                "type": "string"
+              },
+              "note": {
+                "type": "string"
+              },
+              "text": {
+                "description": "Cut to 100 characters.",
+                "type": "string"
+              },
+              "timestamp": {
+                "description": "When it was published.",
+                "format": "date-time",
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "asset"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "kind",
+          "result"
+        ],
+        "type": "object"
+      },
+      {
+        "properties": {
+          "kind": {
+            "const": "reply"
+          },
+          "result": {
+            "description": "A post or reply deleted, as it stood just before.",
+            "properties": {
+              "already_gone": {
+                "description": "True when Meta had no such thing to delete; success too.",
+                "type": "boolean"
+              },
+              "asset": {
+                "description": "The asset that acted.",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "username": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "type": "object"
+              },
+              "id": {
+                "type": "string"
+              },
+              "kind": {
+                "description": "Absent when it was already gone.",
+                "enum": [
+                  "text",
+                  "image",
+                  "video",
+                  "carousel",
+                  "audio",
+                  "repost"
+                ],
+                "type": "string"
+              },
+              "note": {
+                "type": "string"
+              },
+              "text": {
+                "description": "Cut to 100 characters.",
+                "type": "string"
+              },
+              "timestamp": {
+                "description": "When it was published.",
+                "format": "date-time",
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "asset"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "kind",
+          "result"
+        ],
+        "type": "object"
+      }
+    ],
+    "type": "object"
+  }
+}

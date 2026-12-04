@@ -1,0 +1,220 @@
+{
+  "annotations": {
+    "destructive_hint": null,
+    "idempotent_hint": null,
+    "open_world_hint": null,
+    "read_only_hint": true,
+    "title": null
+  },
+  "description": "method list: Public posts that mention you, newest first.\n\nUntil the app passes App Review, only Threads Testers' mentions show (live); private accounts' never do.",
+  "input_schema": {
+    "additionalProperties": false,
+    "properties": {
+      "asset": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Which of your Threads accounts to act as: id, @username or exact name. Omit for the default. Applies to: list."
+      },
+      "cursor": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "The next_cursor of the previous page, to read on. Applies to: list."
+      },
+      "limit": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "How many posts, 1 to 500. Default: 25. Applies to: list."
+      },
+      "method": {
+        "enum": [
+          "list"
+        ],
+        "type": "string"
+      },
+      "since": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Only posts published from then: ISO date or datetime (naive is local time), or a span back like 12h, 3d, 2w. Applies to: list."
+      },
+      "until": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Only posts published before then, in the same forms as since. Applies to: list."
+      }
+    },
+    "required": [
+      "method"
+    ],
+    "type": "object"
+  },
+  "output_schema": {
+    "discriminator": {
+      "propertyName": "method"
+    },
+    "oneOf": [
+      {
+        "properties": {
+          "method": {
+            "const": "list"
+          },
+          "result": {
+            "properties": {
+              "items": {
+                "items": {
+                  "description": "A text, image, video or carousel post, or a repost of someone else's.",
+                  "properties": {
+                    "alt_text": {
+                      "type": "string"
+                    },
+                    "asset": {
+                      "description": "The asset that acted.",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "username": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id"
+                      ],
+                      "type": "object"
+                    },
+                    "ghost_post_expiration_timestamp": {
+                      "description": "On a ghost post: when it expires or expired.",
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "ghost_post_status": {
+                      "description": "On a ghost post: ACTIVE, or ARCHIVED once expired.",
+                      "enum": [
+                        "ACTIVE",
+                        "ARCHIVED"
+                      ],
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "is_quote_post": {
+                      "type": "boolean"
+                    },
+                    "kind": {
+                      "description": "text also covers posts with a GIF or a poll.",
+                      "enum": [
+                        "text",
+                        "image",
+                        "video",
+                        "carousel",
+                        "audio",
+                        "repost"
+                      ],
+                      "type": "string"
+                    },
+                    "link_attachment_url": {
+                      "type": "string"
+                    },
+                    "media_url": {
+                      "description": "The image or video file.",
+                      "type": "string"
+                    },
+                    "permalink": {
+                      "type": "string"
+                    },
+                    "reposted_post": {
+                      "description": "On a repost: the id of the post it reposts.",
+                      "type": "string"
+                    },
+                    "shortcode": {
+                      "type": "string"
+                    },
+                    "text": {
+                      "type": "string"
+                    },
+                    "thumbnail_url": {
+                      "description": "A video's cover image.",
+                      "type": "string"
+                    },
+                    "timestamp": {
+                      "description": "When it was published.",
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "topic_tag": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    },
+                    "username": {
+                      "description": "The author.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "kind",
+                    "url",
+                    "asset"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "next_cursor": {
+                "description": "Pass as `cursor` to read on. Absent when nothing is left.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "items"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "method",
+          "result"
+        ],
+        "type": "object"
+      }
+    ],
+    "type": "object"
+  }
+}

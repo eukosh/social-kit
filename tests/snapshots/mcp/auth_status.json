@@ -1,0 +1,177 @@
+{
+  "annotations": {
+    "destructive_hint": null,
+    "idempotent_hint": null,
+    "open_world_hint": null,
+    "read_only_hint": true,
+    "title": null
+  },
+  "description": "The logins, the assets per platform with the default and the login serving each, and what each login is missing. Reads local files only and never shows a token or secret. Use it to fill `asset`.",
+  "input_schema": {
+    "additionalProperties": false,
+    "properties": {},
+    "type": "object"
+  },
+  "output_schema": {
+    "properties": {
+      "app": {
+        "additionalProperties": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "description": "App credentials per provider; secrets show as 'set'.",
+        "type": "object"
+      },
+      "assets": {
+        "additionalProperties": {
+          "items": {
+            "properties": {
+              "default": {
+                "type": "boolean"
+              },
+              "id": {
+                "type": "string"
+              },
+              "login": {
+                "description": "The login serving it.",
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "username": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "login"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "description": "Assets per platform.",
+        "type": "object"
+      },
+      "config_dir": {
+        "type": "string"
+      },
+      "defaults": {
+        "additionalProperties": {
+          "type": "string"
+        },
+        "description": "Per platform, the id of the asset commands act as when none is named; absent when they'd ask.",
+        "type": "object"
+      },
+      "logins": {
+        "items": {
+          "properties": {
+            "app_id": {
+              "description": "The app that issued it.",
+              "type": "string"
+            },
+            "check": {
+              "default": "unchecked",
+              "description": "The last live check; unchecked when there was none in the last 24 hours.",
+              "enum": [
+                "passed",
+                "failed",
+                "unchecked"
+              ],
+              "type": "string"
+            },
+            "checked_at": {
+              "format": "date-time",
+              "type": "string"
+            },
+            "data_access_expires_at": {
+              "description": "When Meta's data access for it ends, if ever.",
+              "format": "date-time",
+              "type": "string"
+            },
+            "days_left": {
+              "type": "integer"
+            },
+            "declined": {
+              "default": [],
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "expires_at": {
+              "description": "Absent when the token never expires.",
+              "format": "date-time",
+              "type": "string"
+            },
+            "id": {
+              "type": "string"
+            },
+            "issued_at": {
+              "format": "date-time",
+              "type": "string"
+            },
+            "kind": {
+              "type": "string"
+            },
+            "missing": {
+              "default": [],
+              "description": "Permissions skit's commands use that the login wasn't granted.",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "note": {
+              "type": "string"
+            },
+            "regressed": {
+              "description": "True when it passed its previous check and failed its latest.",
+              "type": "boolean"
+            },
+            "scopes": {
+              "default": [],
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "skipped": {
+              "default": [],
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "warning": {
+              "type": "string"
+            },
+            "who": {
+              "description": "Name or @username of the account the login belongs to.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id"
+          ],
+          "type": "object"
+        },
+        "type": "array"
+      },
+      "note": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "config_dir",
+      "app",
+      "logins",
+      "assets",
+      "defaults"
+    ],
+    "type": "object"
+  }
+}

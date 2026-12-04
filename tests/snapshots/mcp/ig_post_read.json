@@ -1,0 +1,709 @@
+{
+  "annotations": {
+    "destructive_hint": null,
+    "idempotent_hint": null,
+    "open_world_hint": null,
+    "read_only_hint": true,
+    "title": null
+  },
+  "description": "method list: Posts, newest first: photos, reels and carousels. Yours, another account's, or others' you collaborate on.\n\nAnother account's posts come through business discovery: Business and Creator accounts only.\nWith insights or metric, each of your posts carries its lifetime insights, read in the same request\nas the page; a metric that doesn't fit a post's kind is left out of that post's.\n\nmethod tagged: Posts other accounts tagged you in. Private accounts' posts are left out.\n\nmethod live: Your live video broadcasting right now, if any. The API can't start one.\n\nmethod get: One of your posts by id, link or shortcode.\n\nA link (/p/, /reel/, /tv/) or shortcode is found by reading your posts newest first.\n\nmethod quota: How many posts you have published through the API in the rolling 24 hours, and how many are left.\n\nMeta's documents name both 50 and 100 as the limit, so skit reads it from Meta each time.\n\nmethod insights: A post's insights over its lifetime.\n\nBy default photos and carousels get reach, views, likes, comments, shares, saved, reposts,\ntotal_interactions, follows and profile_visits; reels the same up to total_interactions, then\nig_reels_avg_watch_time, ig_reels_video_view_total_time and reels_skip_rate. facebook_views and\ncrossposted_views fail on a post never shared to Facebook. Carousel items have no insights.",
+  "input_schema": {
+    "additionalProperties": false,
+    "properties": {
+      "asset": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Which of your Instagram accounts to act as: id, @username or exact name. Omit for the default. Applies to: list, tagged, live, get, quota, insights."
+      },
+      "breakdown": {
+        "anyOf": [
+          {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Split each total by this; repeat for several. With the default set, only the metrics that take it are read. Known: action_type. Applies to: insights."
+      },
+      "collab": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Posts by other accounts that you accepted as a collaborator on. Default: false. Applies to: list."
+      },
+      "cursor": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "The next_cursor of the previous page, to read on. Applies to: list, tagged."
+      },
+      "insights": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Add each post's default insights: what `post insights` reads for its kind. Your own posts only. Default: false. Applies to: list."
+      },
+      "limit": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "How many posts, 1 to 500. Default: 25. Applies to: list, tagged."
+      },
+      "method": {
+        "enum": [
+          "list",
+          "tagged",
+          "live",
+          "get",
+          "quota",
+          "insights"
+        ],
+        "type": "string"
+      },
+      "metric": {
+        "anyOf": [
+          {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "A metric to read instead of the default set; repeat for several. Sent as typed. Known: reach, views, likes, comments, shares, saved, reposts, total_interactions, follows, profile_visits, profile_activity, ig_reels_avg_watch_time, ig_reels_video_view_total_time, reels_skip_rate, facebook_views, crossposted_views, total_views, total_likes, total_comments. Applies to: list, insights."
+      },
+      "post": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "The post's id, its link, or the shortcode from its link. Applies to: get, insights."
+      },
+      "since": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Only posts published from then: ISO date or datetime (naive is local time), or a span back like 12h, 3d, 2w. Your own posts only. Applies to: list."
+      },
+      "until": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Only posts published before then, in the same forms as since. Your own posts only. Applies to: list."
+      },
+      "user": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Another account's @username or profile link. Omit for your own posts. Applies to: list."
+      }
+    },
+    "required": [
+      "method"
+    ],
+    "type": "object"
+  },
+  "output_schema": {
+    "discriminator": {
+      "propertyName": "method"
+    },
+    "oneOf": [
+      {
+        "properties": {
+          "method": {
+            "const": "list"
+          },
+          "result": {
+            "properties": {
+              "items": {
+                "items": {
+                  "description": "A photo, reel or carousel.",
+                  "properties": {
+                    "asset": {
+                      "description": "The asset that acted.",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "username": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id"
+                      ],
+                      "type": "object"
+                    },
+                    "caption": {
+                      "type": "string"
+                    },
+                    "comments_count": {
+                      "type": "integer"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "insights": {
+                      "additionalProperties": {
+                        "anyOf": [
+                          {
+                            "type": "integer"
+                          },
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "additionalProperties": true,
+                            "type": "object"
+                          }
+                        ]
+                      },
+                      "description": "`post list` with insights or metric: lifetime values by Meta's metric names. Metrics that don't apply to the post, or that Meta has no value for, are left out.",
+                      "type": "object"
+                    },
+                    "is_comment_enabled": {
+                      "type": "boolean"
+                    },
+                    "kind": {
+                      "enum": [
+                        "photo",
+                        "reel",
+                        "carousel"
+                      ],
+                      "type": "string"
+                    },
+                    "like_count": {
+                      "description": "Absent when the owner hides likes.",
+                      "type": "integer"
+                    },
+                    "media_url": {
+                      "description": "The photo or video file. Meta leaves it out for some reels.",
+                      "type": "string"
+                    },
+                    "permalink": {
+                      "type": "string"
+                    },
+                    "shortcode": {
+                      "type": "string"
+                    },
+                    "thumbnail_url": {
+                      "description": "A reel's cover image.",
+                      "type": "string"
+                    },
+                    "timestamp": {
+                      "description": "When it was published.",
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    },
+                    "username": {
+                      "description": "The author, on posts read from other accounts.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "kind",
+                    "url",
+                    "asset"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "next_cursor": {
+                "description": "Pass as `cursor` to read on. Absent when nothing is left.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "items"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "method",
+          "result"
+        ],
+        "type": "object"
+      },
+      {
+        "properties": {
+          "method": {
+            "const": "tagged"
+          },
+          "result": {
+            "properties": {
+              "items": {
+                "items": {
+                  "description": "A photo, reel or carousel.",
+                  "properties": {
+                    "asset": {
+                      "description": "The asset that acted.",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "username": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id"
+                      ],
+                      "type": "object"
+                    },
+                    "caption": {
+                      "type": "string"
+                    },
+                    "comments_count": {
+                      "type": "integer"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "is_comment_enabled": {
+                      "type": "boolean"
+                    },
+                    "kind": {
+                      "enum": [
+                        "photo",
+                        "reel",
+                        "carousel"
+                      ],
+                      "type": "string"
+                    },
+                    "like_count": {
+                      "description": "Absent when the owner hides likes.",
+                      "type": "integer"
+                    },
+                    "media_url": {
+                      "description": "The photo or video file. Meta leaves it out for some reels.",
+                      "type": "string"
+                    },
+                    "permalink": {
+                      "type": "string"
+                    },
+                    "shortcode": {
+                      "type": "string"
+                    },
+                    "thumbnail_url": {
+                      "description": "A reel's cover image.",
+                      "type": "string"
+                    },
+                    "timestamp": {
+                      "description": "When it was published.",
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    },
+                    "username": {
+                      "description": "The author, on posts read from other accounts.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "kind",
+                    "url",
+                    "asset"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "next_cursor": {
+                "description": "Pass as `cursor` to read on. Absent when nothing is left.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "items"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "method",
+          "result"
+        ],
+        "type": "object"
+      },
+      {
+        "properties": {
+          "method": {
+            "const": "live"
+          },
+          "result": {
+            "properties": {
+              "items": {
+                "items": {
+                  "description": "A live video being broadcast now.",
+                  "properties": {
+                    "asset": {
+                      "description": "The asset that acted.",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "username": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id"
+                      ],
+                      "type": "object"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    },
+                    "username": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "asset"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "next_cursor": {
+                "description": "Pass as `cursor` to read on. Absent when nothing is left.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "items"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "method",
+          "result"
+        ],
+        "type": "object"
+      },
+      {
+        "properties": {
+          "method": {
+            "const": "get"
+          },
+          "result": {
+            "description": "A photo, reel or carousel.",
+            "properties": {
+              "asset": {
+                "description": "The asset that acted.",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "username": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "type": "object"
+              },
+              "caption": {
+                "type": "string"
+              },
+              "comments_count": {
+                "type": "integer"
+              },
+              "id": {
+                "type": "string"
+              },
+              "is_comment_enabled": {
+                "type": "boolean"
+              },
+              "kind": {
+                "enum": [
+                  "photo",
+                  "reel",
+                  "carousel"
+                ],
+                "type": "string"
+              },
+              "like_count": {
+                "description": "Absent when the owner hides likes.",
+                "type": "integer"
+              },
+              "media_url": {
+                "description": "The photo or video file. Meta leaves it out for some reels.",
+                "type": "string"
+              },
+              "permalink": {
+                "type": "string"
+              },
+              "shortcode": {
+                "type": "string"
+              },
+              "thumbnail_url": {
+                "description": "A reel's cover image.",
+                "type": "string"
+              },
+              "timestamp": {
+                "description": "When it was published.",
+                "format": "date-time",
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              },
+              "username": {
+                "description": "The author, on posts read from other accounts.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "url",
+              "asset"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "method",
+          "result"
+        ],
+        "type": "object"
+      },
+      {
+        "properties": {
+          "method": {
+            "const": "quota"
+          },
+          "result": {
+            "description": "Publishes in the rolling window Meta counts, as Meta reports them now.",
+            "properties": {
+              "asset": {
+                "description": "The asset that acted.",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "username": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "type": "object"
+              },
+              "left": {
+                "description": "How many more can go out now.",
+                "type": "integer"
+              },
+              "quota_duration": {
+                "description": "The window, in seconds.",
+                "type": "integer"
+              },
+              "quota_total": {
+                "description": "How many the window allows.",
+                "type": "integer"
+              },
+              "quota_usage": {
+                "description": "Posts published through the API in the window.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "asset"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "method",
+          "result"
+        ],
+        "type": "object"
+      },
+      {
+        "properties": {
+          "method": {
+            "const": "insights"
+          },
+          "result": {
+            "properties": {
+              "asset": {
+                "description": "The asset that acted.",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "username": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "type": "object"
+              },
+              "metrics": {
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "items": {
+                        "properties": {
+                          "end_time": {
+                            "description": "End of the day this value covers.",
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "value": {
+                            "anyOf": [
+                              {
+                                "type": "integer"
+                              },
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "additionalProperties": true,
+                                "type": "object"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "end_time",
+                          "value"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    {
+                      "additionalProperties": true,
+                      "type": "object"
+                    }
+                  ]
+                },
+                "description": "Meta's metric names as keys. A number; with breakdowns {total, by_<breakdown>: {value: n}}; with daily a list of {end_time, value}.",
+                "type": "object"
+              },
+              "missing": {
+                "description": "Metrics asked for that Meta left out of its answer.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "note": {
+                "type": "string"
+              },
+              "since": {
+                "description": "Start of the range Meta used. Absent for lifetime metrics.",
+                "format": "date-time",
+                "type": "string"
+              },
+              "until": {
+                "description": "End of the range Meta used. Absent for lifetime metrics.",
+                "format": "date-time",
+                "type": "string"
+              }
+            },
+            "required": [
+              "asset",
+              "metrics"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "method",
+          "result"
+        ],
+        "type": "object"
+      }
+    ],
+    "type": "object"
+  }
+}

@@ -1,11 +1,27 @@
 [project]
 name = "social-kit"
-version = "0.0.0"
+version = "0.1.0"
 description = "CLI and MCP server for Instagram, Facebook Pages and Threads, built on Meta's official APIs."
+# PyPI shows the README, and the MCP Registry reads its mcp-name comment from there.
+readme = "README.md"
 requires-python = ">=3.12"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Eugene Kosharnyi" }]
+keywords = ["instagram", "facebook", "facebook-pages", "threads", "mcp", "cli", "agents", "claude", "codex", "graph-api"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Internet",
+    "Topic :: Utilities",
+]
 dependencies = [
     "cyclopts>=4.22,<5",
     "fastmcp>=4.1,<5",
@@ -14,6 +30,12 @@ dependencies = [
     "pydantic>=2.13,<3",
     "rich>=14",
 ]
+
+[project.urls]
+Homepage = "https://github.com/eukosh/social-kit"
+Documentation = "https://github.com/eukosh/social-kit#readme"
+Issues = "https://github.com/eukosh/social-kit/issues"
+Changelog = "https://github.com/eukosh/social-kit/blob/main/CHANGELOG.md"
 
 [project.scripts]
 skit = "social_kit.cli:main"

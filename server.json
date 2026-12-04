@@ -1,0 +1,66 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.eukosh/social-kit",
+  "title": "social-kit",
+  "description": "CLI and MCP server for Instagram, Facebook Pages and Threads, built on Meta's official APIs.",
+  "version": "0.1.0",
+  "websiteUrl": "https://github.com/eukosh/social-kit#readme",
+  "repository": {
+    "url": "https://github.com/eukosh/social-kit",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "pypi",
+      "registryBaseUrl": "https://pypi.org",
+      "identifier": "social-kit",
+      "version": "0.1.0",
+      "runtimeHint": "uvx",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "mcp"
+        }
+      ],
+      "environmentVariables": [
+        {
+          "name": "SKIT_CONFIG_DIR",
+          "description": "Directory with skit's app credentials and logins, instead of the user config directory"
+        },
+        {
+          "name": "SKIT_META_APP_ID",
+          "description": "Your Meta app's App ID, instead of the one saved by `skit auth login`"
+        },
+        {
+          "name": "SKIT_META_APP_SECRET",
+          "description": "Your Meta app's App secret, instead of the one saved by `skit auth login`",
+          "isSecret": true
+        },
+        {
+          "name": "SKIT_META_THREADS_APP_ID",
+          "description": "Your Meta app's Threads app ID, instead of the one saved by `skit auth login`"
+        },
+        {
+          "name": "SKIT_META_THREADS_APP_SECRET",
+          "description": "Your Meta app's Threads app secret, instead of the one saved by `skit auth login`",
+          "isSecret": true
+        },
+        {
+          "name": "SKIT_INSTAGRAM",
+          "description": "Instagram account to work on by default (id or @username), from the ones logged in with `skit auth login`"
+        },
+        {
+          "name": "SKIT_FACEBOOK",
+          "description": "Facebook Page to work on by default (id, username or exact name), from the ones logged in with `skit auth login`"
+        },
+        {
+          "name": "SKIT_THREADS",
+          "description": "Threads account to work on by default (id or @username), from the ones logged in with `skit auth login`"
+        }
+      ]
+    }
+  ]
+}

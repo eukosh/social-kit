@@ -2,16 +2,18 @@
 
 from typing import Any, ClassVar
 
+from .redact import redact
+
 
 class SkitError(Exception):
-    """Anything skit recognises. The message is written as the next step to take."""
+    """Anything skit recognises. The message is written as the next step to take; message and details are redacted."""
 
     type: ClassVar[str] = "error"
     exit_code: ClassVar[int] = 1
 
     def __init__(self, message: str, *, reason: str | None = None, details: dict[str, Any] | None = None):
-        super().__init__(message)
-        self.details = {"reason": reason, **(details or {})} if reason else details or {}
+        super().__init__(redact(message))
+        self.details = redact({"reason": reason, **(details or {})} if reason else details or {})
 
     @property
     def reason(self) -> str | None:

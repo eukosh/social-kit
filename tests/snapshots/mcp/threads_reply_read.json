@@ -1,0 +1,557 @@
+{
+  "annotations": {
+    "destructive_hint": null,
+    "idempotent_hint": null,
+    "open_world_hint": null,
+    "read_only_hint": true,
+    "title": null
+  },
+  "description": "method list: Replies, newest first: without a target the replies you wrote; with one, the replies directly under it.\n\nOthers' replies under your posts show too, also in development mode.\n\nmethod pending: Replies to your post awaiting your approval, newest first; they stay hidden until approved.\nOnly posts published with reply approval have them. `reply approve` or `reply ignore` each.\n\nmethod insights: A reply's insights over its lifetime, the same metrics as a post's.\n\nreplies counts only the direct replies under it. clicks is {total, by_link: {url: n}}.",
+  "input_schema": {
+    "additionalProperties": false,
+    "properties": {
+      "all": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "The whole conversation under a root post, every reply at every depth, flattened. Default: false. Applies to: list."
+      },
+      "asset": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Which of your Threads accounts to act as: id, @username or exact name. Omit for the default. Applies to: list, pending, insights."
+      },
+      "cursor": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "The next_cursor of the previous page, to read on. Applies to: list, pending."
+      },
+      "ignored": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "The replies you ignored instead; they can still be approved. Default: false. Applies to: pending."
+      },
+      "limit": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "How many replies, 1 to 500. Default: 25. Applies to: list, pending."
+      },
+      "method": {
+        "enum": [
+          "list",
+          "pending",
+          "insights"
+        ],
+        "type": "string"
+      },
+      "metric": {
+        "anyOf": [
+          {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "A metric to read instead of the default set; repeat for several. Sent as typed. Known: views, likes, replies, reposts, quotes, shares, clicks. Applies to: insights."
+      },
+      "post": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Your post: its id, link or shortcode. Applies to: pending."
+      },
+      "reply": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "The reply's id, or your own reply's link or shortcode, found by reading your replies. Applies to: insights."
+      },
+      "target": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "A post or reply: its id, or your own one's link or shortcode. Applies to: list."
+      }
+    },
+    "required": [
+      "method"
+    ],
+    "type": "object"
+  },
+  "output_schema": {
+    "discriminator": {
+      "propertyName": "method"
+    },
+    "oneOf": [
+      {
+        "properties": {
+          "method": {
+            "const": "list"
+          },
+          "result": {
+            "properties": {
+              "items": {
+                "items": {
+                  "description": "A reply: a post in its own right, under a root post.",
+                  "properties": {
+                    "alt_text": {
+                      "type": "string"
+                    },
+                    "asset": {
+                      "description": "The asset that acted.",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "username": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id"
+                      ],
+                      "type": "object"
+                    },
+                    "ghost_post_expiration_timestamp": {
+                      "description": "On a ghost post: when it expires or expired.",
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "ghost_post_status": {
+                      "description": "On a ghost post: ACTIVE, or ARCHIVED once expired.",
+                      "enum": [
+                        "ACTIVE",
+                        "ARCHIVED"
+                      ],
+                      "type": "string"
+                    },
+                    "has_replies": {
+                      "type": "boolean"
+                    },
+                    "hide_status": {
+                      "description": "HIDDEN when hidden, NOT_HUSHED or UNHUSHED when shown; also COVERED, BLOCKED, RESTRICTED.",
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "is_quote_post": {
+                      "type": "boolean"
+                    },
+                    "is_reply_owned_by_me": {
+                      "type": "boolean"
+                    },
+                    "kind": {
+                      "description": "text also covers posts with a GIF or a poll.",
+                      "enum": [
+                        "text",
+                        "image",
+                        "video",
+                        "carousel",
+                        "audio",
+                        "repost"
+                      ],
+                      "type": "string"
+                    },
+                    "link_attachment_url": {
+                      "type": "string"
+                    },
+                    "media_url": {
+                      "description": "The image or video file.",
+                      "type": "string"
+                    },
+                    "permalink": {
+                      "type": "string"
+                    },
+                    "replied_to": {
+                      "description": "The id of the post or reply it answers.",
+                      "type": "string"
+                    },
+                    "reply_approval_status": {
+                      "description": "On a reply awaiting your approval: pending, or ignored (which can still be approved).",
+                      "enum": [
+                        "pending",
+                        "ignored"
+                      ],
+                      "type": "string"
+                    },
+                    "reposted_post": {
+                      "description": "On a repost: the id of the post it reposts.",
+                      "type": "string"
+                    },
+                    "root_post": {
+                      "description": "The id of the post the conversation started from.",
+                      "type": "string"
+                    },
+                    "shortcode": {
+                      "type": "string"
+                    },
+                    "text": {
+                      "type": "string"
+                    },
+                    "thumbnail_url": {
+                      "description": "A video's cover image.",
+                      "type": "string"
+                    },
+                    "timestamp": {
+                      "description": "When it was published.",
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "topic_tag": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    },
+                    "username": {
+                      "description": "The author.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "kind",
+                    "url",
+                    "asset"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "next_cursor": {
+                "description": "Pass as `cursor` to read on. Absent when nothing is left.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "items"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "method",
+          "result"
+        ],
+        "type": "object"
+      },
+      {
+        "properties": {
+          "method": {
+            "const": "pending"
+          },
+          "result": {
+            "properties": {
+              "items": {
+                "items": {
+                  "description": "A reply: a post in its own right, under a root post.",
+                  "properties": {
+                    "alt_text": {
+                      "type": "string"
+                    },
+                    "asset": {
+                      "description": "The asset that acted.",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "username": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id"
+                      ],
+                      "type": "object"
+                    },
+                    "ghost_post_expiration_timestamp": {
+                      "description": "On a ghost post: when it expires or expired.",
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "ghost_post_status": {
+                      "description": "On a ghost post: ACTIVE, or ARCHIVED once expired.",
+                      "enum": [
+                        "ACTIVE",
+                        "ARCHIVED"
+                      ],
+                      "type": "string"
+                    },
+                    "has_replies": {
+                      "type": "boolean"
+                    },
+                    "hide_status": {
+                      "description": "HIDDEN when hidden, NOT_HUSHED or UNHUSHED when shown; also COVERED, BLOCKED, RESTRICTED.",
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "is_quote_post": {
+                      "type": "boolean"
+                    },
+                    "is_reply_owned_by_me": {
+                      "type": "boolean"
+                    },
+                    "kind": {
+                      "description": "text also covers posts with a GIF or a poll.",
+                      "enum": [
+                        "text",
+                        "image",
+                        "video",
+                        "carousel",
+                        "audio",
+                        "repost"
+                      ],
+                      "type": "string"
+                    },
+                    "link_attachment_url": {
+                      "type": "string"
+                    },
+                    "media_url": {
+                      "description": "The image or video file.",
+                      "type": "string"
+                    },
+                    "permalink": {
+                      "type": "string"
+                    },
+                    "replied_to": {
+                      "description": "The id of the post or reply it answers.",
+                      "type": "string"
+                    },
+                    "reply_approval_status": {
+                      "description": "On a reply awaiting your approval: pending, or ignored (which can still be approved).",
+                      "enum": [
+                        "pending",
+                        "ignored"
+                      ],
+                      "type": "string"
+                    },
+                    "reposted_post": {
+                      "description": "On a repost: the id of the post it reposts.",
+                      "type": "string"
+                    },
+                    "root_post": {
+                      "description": "The id of the post the conversation started from.",
+                      "type": "string"
+                    },
+                    "shortcode": {
+                      "type": "string"
+                    },
+                    "text": {
+                      "type": "string"
+                    },
+                    "thumbnail_url": {
+                      "description": "A video's cover image.",
+                      "type": "string"
+                    },
+                    "timestamp": {
+                      "description": "When it was published.",
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "topic_tag": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    },
+                    "username": {
+                      "description": "The author.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "kind",
+                    "url",
+                    "asset"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "next_cursor": {
+                "description": "Pass as `cursor` to read on. Absent when nothing is left.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "items"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "method",
+          "result"
+        ],
+        "type": "object"
+      },
+      {
+        "properties": {
+          "method": {
+            "const": "insights"
+          },
+          "result": {
+            "properties": {
+              "asset": {
+                "description": "The asset that acted.",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "username": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "type": "object"
+              },
+              "metrics": {
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "items": {
+                        "properties": {
+                          "end_time": {
+                            "description": "End of the day this value covers.",
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "value": {
+                            "anyOf": [
+                              {
+                                "type": "integer"
+                              },
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "additionalProperties": true,
+                                "type": "object"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "end_time",
+                          "value"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    {
+                      "additionalProperties": true,
+                      "type": "object"
+                    }
+                  ]
+                },
+                "description": "Meta's metric names as keys. A number; with breakdowns {total, by_<breakdown>: {value: n}}; with daily a list of {end_time, value}.",
+                "type": "object"
+              },
+              "missing": {
+                "description": "Metrics asked for that Meta left out of its answer.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "note": {
+                "type": "string"
+              },
+              "since": {
+                "description": "Start of the range Meta used. Absent for lifetime metrics.",
+                "format": "date-time",
+                "type": "string"
+              },
+              "until": {
+                "description": "End of the range Meta used. Absent for lifetime metrics.",
+                "format": "date-time",
+                "type": "string"
+              }
+            },
+            "required": [
+              "asset",
+              "metrics"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "method",
+          "result"
+        ],
+        "type": "object"
+      }
+    ],
+    "type": "object"
+  }
+}

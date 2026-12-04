@@ -1,0 +1,810 @@
+{
+  "annotations": {
+    "destructive_hint": true,
+    "idempotent_hint": false,
+    "open_world_hint": null,
+    "read_only_hint": false,
+    "title": null
+  },
+  "description": "method send: Send a message as your Page: the text, then the media. Images go together, 10 images a message;\neach video alone.\n\nMessenger takes images and videos up to 25 MB. Local files are uploaded as bytes; URLs must be public.\nMeta takes ordinary messages only within 24 h of their last message (else reply_window_closed).\n\nmethod react: React to a message in one of your Page's conversations, theirs or yours.\n\nmethod unreact: Take back your Page's reaction to a message.\n\nmethod seen: Mark a conversation seen, so they see your Page read it. Reading it with skit never does.\n\nmethod block: Block someone you have a conversation with from messaging your Page.\n\nmethod unblock: Unblock someone so they can message your Page again.\n\nmethod spam: Move a conversation to the spam folder of your Page's inbox.",
+  "input_schema": {
+    "additionalProperties": false,
+    "properties": {
+      "asset": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Which of your Facebook Pages to act as: id, @username or exact name. Omit for the default. Applies to: send, react, unreact, seen, block, unblock, spam."
+      },
+      "human_agent": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Send as a person answering by hand, under Meta's HUMAN_AGENT tag: open 7 days after their\nlast message. Meta may refuse it until App Review grants the Human Agent feature; its error is shown\nas is. Default: false. Applies to: send."
+      },
+      "media": {
+        "anyOf": [
+          {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Photos or videos: local files, or URLs starting with http:// or https://. Applies to: send."
+      },
+      "message": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "The message's id (m_...), from `dm get`. Applies to: react, unreact."
+      },
+      "method": {
+        "enum": [
+          "send",
+          "react",
+          "unreact",
+          "seen",
+          "block",
+          "unblock",
+          "spam"
+        ],
+        "type": "string"
+      },
+      "reaction": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "The emoji, or Meta's name for the reaction. Default: \"love\". Applies to: react."
+      },
+      "reply_to": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "The id of the message to answer, from `dm get`. When several messages go out, the first answers it. Applies to: send."
+      },
+      "target": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "A conversation id (t_...), the person's exact name, or their PSID. Applies to: send, seen, block, unblock, spam."
+      },
+      "text": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "What to say. Applies to: send."
+      },
+      "text_file": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Read the text from this file instead (on the command line, - reads standard input). Applies to: send."
+      }
+    },
+    "required": [
+      "method"
+    ],
+    "type": "object"
+  },
+  "output_schema": {
+    "discriminator": {
+      "propertyName": "method"
+    },
+    "oneOf": [
+      {
+        "properties": {
+          "method": {
+            "const": "send"
+          },
+          "result": {
+            "description": "What went out: the text, then the media.",
+            "properties": {
+              "asset": {
+                "description": "The asset that acted.",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "username": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "type": "object"
+              },
+              "conversation_id": {
+                "description": "When the target was a conversation or found through one.",
+                "type": "string"
+              },
+              "details": {
+                "properties": {
+                  "pacing": {
+                    "description": "How fast this asset was being written to before this write, from every skit process on this machine.",
+                    "properties": {
+                      "last_write": {
+                        "description": "When the latest of them was.",
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      "limit": {
+                        "description": "Meta's block or limit on this asset still in effect, as its reason.",
+                        "type": "string"
+                      },
+                      "limit_until": {
+                        "description": "When that limit should end.",
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      "writes_last_hour": {
+                        "description": "Earlier writes on this asset in the past hour.",
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "writes_last_hour"
+                    ],
+                    "type": "object"
+                  }
+                },
+                "type": "object"
+              },
+              "message_ids": {
+                "description": "One per message sent, in order.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "recipient_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "recipient_id",
+              "message_ids",
+              "asset"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "method",
+          "result"
+        ],
+        "type": "object"
+      },
+      {
+        "properties": {
+          "method": {
+            "const": "react"
+          },
+          "result": {
+            "description": "What Meta took on in a conversation; nothing was sent as a message.",
+            "properties": {
+              "action": {
+                "enum": [
+                  "react",
+                  "unreact",
+                  "seen",
+                  "block",
+                  "unblock",
+                  "spam"
+                ],
+                "type": "string"
+              },
+              "asset": {
+                "description": "The asset that acted.",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "username": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "type": "object"
+              },
+              "conversation_id": {
+                "description": "When the target was a conversation or found through one.",
+                "type": "string"
+              },
+              "details": {
+                "properties": {
+                  "pacing": {
+                    "description": "How fast this asset was being written to before this write, from every skit process on this machine.",
+                    "properties": {
+                      "last_write": {
+                        "description": "When the latest of them was.",
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      "limit": {
+                        "description": "Meta's block or limit on this asset still in effect, as its reason.",
+                        "type": "string"
+                      },
+                      "limit_until": {
+                        "description": "When that limit should end.",
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      "writes_last_hour": {
+                        "description": "Earlier writes on this asset in the past hour.",
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "writes_last_hour"
+                    ],
+                    "type": "object"
+                  }
+                },
+                "type": "object"
+              },
+              "message_id": {
+                "description": "The message reacted to.",
+                "type": "string"
+              },
+              "reaction": {
+                "type": "string"
+              },
+              "recipient_id": {
+                "description": "The other person's Page-scoped id (PSID).",
+                "type": "string"
+              }
+            },
+            "required": [
+              "action",
+              "recipient_id",
+              "asset"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "method",
+          "result"
+        ],
+        "type": "object"
+      },
+      {
+        "properties": {
+          "method": {
+            "const": "unreact"
+          },
+          "result": {
+            "description": "What Meta took on in a conversation; nothing was sent as a message.",
+            "properties": {
+              "action": {
+                "enum": [
+                  "react",
+                  "unreact",
+                  "seen",
+                  "block",
+                  "unblock",
+                  "spam"
+                ],
+                "type": "string"
+              },
+              "asset": {
+                "description": "The asset that acted.",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "username": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "type": "object"
+              },
+              "conversation_id": {
+                "description": "When the target was a conversation or found through one.",
+                "type": "string"
+              },
+              "details": {
+                "properties": {
+                  "pacing": {
+                    "description": "How fast this asset was being written to before this write, from every skit process on this machine.",
+                    "properties": {
+                      "last_write": {
+                        "description": "When the latest of them was.",
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      "limit": {
+                        "description": "Meta's block or limit on this asset still in effect, as its reason.",
+                        "type": "string"
+                      },
+                      "limit_until": {
+                        "description": "When that limit should end.",
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      "writes_last_hour": {
+                        "description": "Earlier writes on this asset in the past hour.",
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "writes_last_hour"
+                    ],
+                    "type": "object"
+                  }
+                },
+                "type": "object"
+              },
+              "message_id": {
+                "description": "The message reacted to.",
+                "type": "string"
+              },
+              "reaction": {
+                "type": "string"
+              },
+              "recipient_id": {
+                "description": "The other person's Page-scoped id (PSID).",
+                "type": "string"
+              }
+            },
+            "required": [
+              "action",
+              "recipient_id",
+              "asset"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "method",
+          "result"
+        ],
+        "type": "object"
+      },
+      {
+        "properties": {
+          "method": {
+            "const": "seen"
+          },
+          "result": {
+            "description": "What Meta took on in a conversation; nothing was sent as a message.",
+            "properties": {
+              "action": {
+                "enum": [
+                  "react",
+                  "unreact",
+                  "seen",
+                  "block",
+                  "unblock",
+                  "spam"
+                ],
+                "type": "string"
+              },
+              "asset": {
+                "description": "The asset that acted.",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "username": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "type": "object"
+              },
+              "conversation_id": {
+                "description": "When the target was a conversation or found through one.",
+                "type": "string"
+              },
+              "details": {
+                "properties": {
+                  "pacing": {
+                    "description": "How fast this asset was being written to before this write, from every skit process on this machine.",
+                    "properties": {
+                      "last_write": {
+                        "description": "When the latest of them was.",
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      "limit": {
+                        "description": "Meta's block or limit on this asset still in effect, as its reason.",
+                        "type": "string"
+                      },
+                      "limit_until": {
+                        "description": "When that limit should end.",
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      "writes_last_hour": {
+                        "description": "Earlier writes on this asset in the past hour.",
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "writes_last_hour"
+                    ],
+                    "type": "object"
+                  }
+                },
+                "type": "object"
+              },
+              "message_id": {
+                "description": "The message reacted to.",
+                "type": "string"
+              },
+              "reaction": {
+                "type": "string"
+              },
+              "recipient_id": {
+                "description": "The other person's Page-scoped id (PSID).",
+                "type": "string"
+              }
+            },
+            "required": [
+              "action",
+              "recipient_id",
+              "asset"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "method",
+          "result"
+        ],
+        "type": "object"
+      },
+      {
+        "properties": {
+          "method": {
+            "const": "block"
+          },
+          "result": {
+            "description": "What Meta took on in a conversation; nothing was sent as a message.",
+            "properties": {
+              "action": {
+                "enum": [
+                  "react",
+                  "unreact",
+                  "seen",
+                  "block",
+                  "unblock",
+                  "spam"
+                ],
+                "type": "string"
+              },
+              "asset": {
+                "description": "The asset that acted.",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "username": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "type": "object"
+              },
+              "conversation_id": {
+                "description": "When the target was a conversation or found through one.",
+                "type": "string"
+              },
+              "details": {
+                "properties": {
+                  "pacing": {
+                    "description": "How fast this asset was being written to before this write, from every skit process on this machine.",
+                    "properties": {
+                      "last_write": {
+                        "description": "When the latest of them was.",
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      "limit": {
+                        "description": "Meta's block or limit on this asset still in effect, as its reason.",
+                        "type": "string"
+                      },
+                      "limit_until": {
+                        "description": "When that limit should end.",
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      "writes_last_hour": {
+                        "description": "Earlier writes on this asset in the past hour.",
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "writes_last_hour"
+                    ],
+                    "type": "object"
+                  }
+                },
+                "type": "object"
+              },
+              "message_id": {
+                "description": "The message reacted to.",
+                "type": "string"
+              },
+              "reaction": {
+                "type": "string"
+              },
+              "recipient_id": {
+                "description": "The other person's Page-scoped id (PSID).",
+                "type": "string"
+              }
+            },
+            "required": [
+              "action",
+              "recipient_id",
+              "asset"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "method",
+          "result"
+        ],
+        "type": "object"
+      },
+      {
+        "properties": {
+          "method": {
+            "const": "unblock"
+          },
+          "result": {
+            "description": "What Meta took on in a conversation; nothing was sent as a message.",
+            "properties": {
+              "action": {
+                "enum": [
+                  "react",
+                  "unreact",
+                  "seen",
+                  "block",
+                  "unblock",
+                  "spam"
+                ],
+                "type": "string"
+              },
+              "asset": {
+                "description": "The asset that acted.",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "username": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "type": "object"
+              },
+              "conversation_id": {
+                "description": "When the target was a conversation or found through one.",
+                "type": "string"
+              },
+              "details": {
+                "properties": {
+                  "pacing": {
+                    "description": "How fast this asset was being written to before this write, from every skit process on this machine.",
+                    "properties": {
+                      "last_write": {
+                        "description": "When the latest of them was.",
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      "limit": {
+                        "description": "Meta's block or limit on this asset still in effect, as its reason.",
+                        "type": "string"
+                      },
+                      "limit_until": {
+                        "description": "When that limit should end.",
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      "writes_last_hour": {
+                        "description": "Earlier writes on this asset in the past hour.",
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "writes_last_hour"
+                    ],
+                    "type": "object"
+                  }
+                },
+                "type": "object"
+              },
+              "message_id": {
+                "description": "The message reacted to.",
+                "type": "string"
+              },
+              "reaction": {
+                "type": "string"
+              },
+              "recipient_id": {
+                "description": "The other person's Page-scoped id (PSID).",
+                "type": "string"
+              }
+            },
+            "required": [
+              "action",
+              "recipient_id",
+              "asset"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "method",
+          "result"
+        ],
+        "type": "object"
+      },
+      {
+        "properties": {
+          "method": {
+            "const": "spam"
+          },
+          "result": {
+            "description": "What Meta took on in a conversation; nothing was sent as a message.",
+            "properties": {
+              "action": {
+                "enum": [
+                  "react",
+                  "unreact",
+                  "seen",
+                  "block",
+                  "unblock",
+                  "spam"
+                ],
+                "type": "string"
+              },
+              "asset": {
+                "description": "The asset that acted.",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "username": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "type": "object"
+              },
+              "conversation_id": {
+                "description": "When the target was a conversation or found through one.",
+                "type": "string"
+              },
+              "details": {
+                "properties": {
+                  "pacing": {
+                    "description": "How fast this asset was being written to before this write, from every skit process on this machine.",
+                    "properties": {
+                      "last_write": {
+                        "description": "When the latest of them was.",
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      "limit": {
+                        "description": "Meta's block or limit on this asset still in effect, as its reason.",
+                        "type": "string"
+                      },
+                      "limit_until": {
+                        "description": "When that limit should end.",
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      "writes_last_hour": {
+                        "description": "Earlier writes on this asset in the past hour.",
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "writes_last_hour"
+                    ],
+                    "type": "object"
+                  }
+                },
+                "type": "object"
+              },
+              "message_id": {
+                "description": "The message reacted to.",
+                "type": "string"
+              },
+              "reaction": {
+                "type": "string"
+              },
+              "recipient_id": {
+                "description": "The other person's Page-scoped id (PSID).",
+                "type": "string"
+              }
+            },
+            "required": [
+              "action",
+              "recipient_id",
+              "asset"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "method",
+          "result"
+        ],
+        "type": "object"
+      }
+    ],
+    "type": "object"
+  }
+}
